@@ -42,6 +42,18 @@ body:not(.simple) #easy{display:none}
 #report p{margin:0 0 14px}
 #report a{color:#bdeaff}
 #report small{padding:12px 0}
+#bodyReview{background:#0e2a39;padding:12px;margin:10px 0;border-radius:14px}
+#bodyReview summary{cursor:pointer;color:#75f5d7;font-weight:bold}
+#bodyReview table{width:100%;font-size:clamp(11px,3vw,14px);border-collapse:collapse}
+#bodyReview th,#bodyReview td{padding:5px 1px;text-align:left;border-bottom:1px solid #34535d}
+#bodyReview a{color:#bdf8ec}
+#bodyReview details{margin:12px 0 0;padding:6px}
+#phaseTabs{display:flex;margin:8px 0}
+#phaseTabs button{flex:1;padding:3px;font-size:14px}
+#phaseTabs [aria-pressed=true]{color:#071822;background:#bcff75}
+#zoom{width:100%;height:auto;display:block;cursor:crosshair;border-radius:8px;margin-bottom:6px}
+#easy #angleRead{color:#ffea8f}
+@media(min-width:781px){#review:has(#bodyReview[open]){align-items:start}#review:has(#bodyReview[open]) #movie{position:sticky;top:12px}}
 </style>
 <body class="simple">
 <header><h1>APEX <b>Vision</b></h1><button id="switchView">Modo entrenador</button></header>
@@ -80,6 +92,23 @@ body:not(.simple) #easy{display:none}
 <div id="cards"></div>
 <button id="advance" class="primary">Siguiente</button>
 <small id="caveat"></small>
+<details id="bodyReview" hidden>
+<summary>Ver ángulos y posición de la pala</summary>
+<div id="phaseTabs"></div>
+<canvas id="zoom" width="800" height="450" aria-label="Detalle ampliado de la palada"></canvas>
+<small id="origin"></small>
+<p id="angleRead"></p>
+<p id="insight"></p>
+<div id="comparison"></div>
+<details><summary>Ajustar imagen y puntos</summary>
+<button id="earlier">← Antes</button> <button id="later">Después →</button>
+<small>Busca el primer o último contacto con el agua. Elige un punto y toca la imagen ampliada. Repite para corregirlo.</small>
+<select id="point" aria-label="Punto a marcar"></select>
+<button id="erase">Quitar punto</button> <button id="fit">Ver imagen completa</button>
+<small>Para ver si retrocedes, marca el mismo detalle del bote en entrada y apoyo, con zoom de cámara constante. Marca la misma rodilla visible. Los cambios se guardan solo durante esta revisión.</small>
+</details>
+<details><summary>Referencias y límites</summary><div id="evidence"></div></details>
+</details>
 <details id="report" hidden>
 <summary>Ver mis consejos</summary>
 <div aria-live="polite">
@@ -185,13 +214,15 @@ if(typeof module!=='undefined')module.exports={feedback}
 
 const $=id=>document.getElementById(id),v=$('v'),c=$('c'),ctx=c.getContext('2d'),val=id=>$(id).value
 let pts=[],rows=[],answer=null,url
-let reference=[], engine=null, visible=true, active=false, last=-1, joints=[], loading=false
+let eyes=null,reference=[], engine=null, visible=true, active=false, last=-1, joints=[], loading=false
 function paint(){
  if((!visible&&!scanning)||(!active&&!reference.length)){$('metrics').textContent='';return}
  if(active&&engine&&!v.seeking&&v.readyState>=2&&last!==v.currentTime){
   last=v.currentTime
   try {
    const pose=engine.detect(v).landmarks[0]
+   const eye=[pose?.[2],pose?.[5]].find(q=>q?.visibility>=.8&&q.x>=0&&q.x<=1&&q.y>=0&&q.y<=1)
+   eyes=eye?[eye.x*c.width,eye.y*c.height]:null
    joints=[0,1].map(i=>[15,13,11,23].map(j=>{
     const p=pose?.[j+i]
     return p&&p.visibility>=.65&&p.x>=0&&p.x<1&&p.y>=0&&p.y<1?[p.x*c.width,p.y*c.height]:null
@@ -442,8 +473,39 @@ function kayakRun(sweeps,fps){
  return best
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{kayakSegment,kayakRun})
+// Coordenadas en píxeles del fotograma original. La proa izquierda usa dir=1.
+function bodyPoints(arms=[]){
+ const pair=arms.find(a=>a?.[2]&&a[3])
+ const p=pair?{shoulder:pair[2],hip:pair[3]}:{}
+ if(arms[0]?.[0]&&arms[1]?.[0]&&Math.abs(arms[0][0][1]-arms[1][0][1])>4){
+  const [high,low]=arms.slice().sort((a,b)=>a[0][1]-b[0][1])
+  Object.assign(p,{high:high[0],push:high[1],upper:high[2],low:low[0],pull:low[1],lower:low[2]})
+ }
+ return p
+}
+function bodyAngles(p,dir=1){
+ const {hip,shoulder,high,low,knee,ankle,upper,push,lower,pull,water,boat,head}=p
+ const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+ const joint=(a,b,c)=>{
+  if(!a||!b||!c||Math.min(distance(a,b),distance(b,c))<5)return null
+  const heading=q=>Math.atan2(q[1]-b[1],q[0]-b[0])
+  return Math.round(Math.acos(Math.cos(heading(a)-heading(c)))*180/Math.PI)
+ }
+ const vertical=(a,b)=>a&&b&&distance(a,b)>=5?Math.round(Math.atan2(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))*180/Math.PI):null
+ return {
+  trunk:vertical(hip,shoulder),shaft:vertical(high,low),
+  top:joint(upper,push,high),bottom:joint(lower,pull,low),
+  leg:joint(hip,knee,ankle),hipAngle:joint(shoulder,hip,knee),
+  height:high&&head?head[1]-high[1]:null,
+  reach:water&&hip?dir*(hip[0]-water[0]):null,
+  pelvis:hip&&boat?dir*(boat[0]-hip[0]):null,
+  kneePos:knee&&boat?dir*(boat[0]-knee[0]):null
+ }
+}
+if(typeof module!=='undefined')module.exports={bodyAngles,bodyPoints}
 let previews=[],analysis=null, scanning=false
 function clearPaddle(){
+ bodyCache={};$('bodyReview').hidden=true;$('bodyReview').open=false
  $('series').hidden=true;$('report').hidden=true;sequence=[]
  moments=[];analysis=null
  $('downloadP').disabled=true
@@ -494,7 +556,7 @@ $('scan').onclick=async()=>{
  if(!reference.length&&!active)await $('autoPose').onclick()
  if(!reference.length&&!active)return
  v.pause()
- const before=v.currentTime,lines=[], count=Math.round(v.duration*fps)
+ const before=v.currentTime,lines=[],poses=[],eyeMarks=[], count=Math.round(v.duration*fps)
  const kayak=val('boat')==='K1',track=kayakTracker(fps,dir)
  const tmp=document.createElement('canvas'),width=tmp.width=Math.round(c.width*Math.min(1,800/(kayak?Math.max(c.width,c.height):c.width)))
  tmp.height=Math.round(c.height*width/c.width)
@@ -506,6 +568,8 @@ $('scan').onclick=async()=>{
   for(let i=0;i<count&&scanning;i++){
    await goFrame((i+.25)/fps)
    const arms=reference.length?reference[Math.min(reference.length-1,Math.floor(v.currentTime*30))]:joints
+   poses.push(arms)
+   eyeMarks.push(active&&kayak?eyes:null)
    const wrist=k=>arms[k]?.[0]?.map(x=>x*width/c.width)
    g.drawImage(v,0,0,width,tmp.height)
    previews.push(thumbnail())
@@ -520,7 +584,7 @@ $('scan').onclick=async()=>{
    $('progressP').textContent='Cuadro '+(i+1)+' / '+count
   }
   if(scanning){
-   analysis={lines,width,fps,dir,...(kayak?kayakSegment:segment)(lines,fps,dir)}
+   analysis={lines,poses,eyeMarks,width,fps,dir,...(kayak?kayakSegment:segment)(lines,fps,dir)}
    summarize()
   }else clearPaddle()
  }catch(e){clearPaddle();$('progressP').textContent='Análisis interrumpido. Comprueba el formato.'}
@@ -664,6 +728,7 @@ function explain(){
  'Los momentos son aproximados. Comprueba el contacto con el agua en cámara lenta.'
 }
 function selectMoment(i){
+ selectedPhase=i
  jump(moments[i].t);step=i;explain()
 }
 function chooseManual(){
@@ -673,7 +738,10 @@ let sequence=[]
 function reviewStroke(index){
  const s=sequence[index],{fps,lines}=analysis
  const entry=val('boat')==='K1'?s.start:Math.round(s.start+(s.v-s.start)*.22)
- moments=[entry,s.v,s.end].map(i=>({t:(i+.1)/fps,thumb:previews[i],estimated:!lines[i]}))
+ const strokeKey=String(s.v)
+ const reviewed=analysis.reviewed?.[strokeKey]
+ moments=bodyCache[strokeKey]??= (reviewed?reviewed.map(({frame,points})=>({t:(frame+.1)/fps,thumb:previews[frame],points:structuredClone(points),marked:true})):[entry,s.v,s.end].map(i=>({t:(i+.1)/fps,thumb:previews[i],estimated:!lines[i]})))
+ prepareBody()
  manual=false;screen('outcome');selectMoment(0)
 }
 function labelStrokes(){
@@ -721,7 +789,8 @@ function finish(){
   $('series').hidden=sequence.length<2;$('compare').hidden=!kayak||sequence.length<5
   $('compare').open=false;$('firstSide').value='';$('stroke').replaceChildren();labelStrokes()
  }
- const index=kayak?0:sequence.findIndex(x=>x.start>0&&x.end<lines.length-1&&lines[x.v])
+ const index=analysis.initialStroke??(kayak?0:sequence.findIndex(x=>x.start>0&&x.end<lines.length-1&&lines[x.v]))
+ $('stroke').selectedIndex=Math.max(0,index)
  reviewStroke(Math.max(0,index))
 }
 async function start(){
@@ -744,7 +813,7 @@ $('advance').onclick=()=>{
   v.pause()
   if(step&&v.currentTime<=moments[step-1].t){$('caveat').textContent='Avanza un poco más allá del momento anterior.';return}
   moments[step]={t:v.currentTime,thumb:thumbnail()};moments.length=step+1
-  if(step===2){manual=false;renderAdvice();selectMoment(0)}else{step++;explain()}
+  if(step===2){manual=false;prepareBody();renderAdvice();selectMoment(0)}else{step++;explain()}
  }else if(step<2)selectMoment(step+1)
  else{selectMoment(0);repeatEnd=moments[2].t+.18;v.playbackRate=.5;v.play()}
 }
@@ -764,6 +833,140 @@ $('switchView').onclick=()=>{
  instructions();screen(moments.length&&!manual?'outcome':'setup');reset()
 }
 document.querySelectorAll('.choose').forEach(b=>b.onclick=()=>$('file').click())
+const jointNames={water:'Hoja en el agua',hip:'Cadera',shoulder:'Hombro visible',head:'Referencia de altura',high:'Mano superior',low:'Mano inferior',upper:'Hombro de empuje',push:'Codo de empuje',lower:'Hombro de tracción',pull:'Codo de tracción',knee:'Rodilla visible',ankle:'Tobillo de esa pierna',boat:'Marca fija del bote'}
+let selectedPhase=0,whole=false,crop=null,bodyCache={}
+const direction=()=>analysis?.dir??Number(val('heading'))
+const sampleRate=()=>analysis?.fps||30
+const frameOf=m=>Math.floor(m.t*sampleRate()+.001)
+function pointsFor(m){
+ if(!m.points){
+  m.points=bodyPoints(analysis?.poses?.[frameOf(m)])
+  const eye=analysis?.eyeMarks?.[frameOf(m)]
+  if(eye)m.points.head=eye
+ }
+ return m.points
+}
+function prepareBody(){
+ const canoe=val('boat')==='C1'
+ $('bodyReview').hidden=false
+ $('point').replaceChildren(...Object.entries(jointNames).map(([k,t])=>new Option(k==='head'?(canoe?'Coronilla':'Altura de los ojos'):t,k)))
+ $('phaseTabs').replaceChildren(...steps.map((label,i)=>{
+  const el=document.createElement('button')
+  el.textContent=label;el.onclick=()=>selectMoment(i)
+  return el
+ }))
+ const guide=phase=>cues[val('boat')][phase].split('</a>')[0]+'</a>'
+ $('evidence').innerHTML=(canoe?
+  '<p>'+guide('Entrada')+' La guía cita 40–45° de flexión de cadera. El ángulo del tronco respecto a la vertical y la apertura hombro–cadera–rodilla miden cosas distintas. Ninguno permite decidir por sí solo si bajas demasiado.</p><p>'+guide('Tracción')+' Sigue cómo se eleva el tronco y cómo se mueve la cadera respecto al bote. Una rodilla oculta impide evaluar esa pierna.</p>':
+  '<p>'+guide('Entrada')+' Observa si el brazo de tracción está extendido. Los 30–45° citados para la pala no especifican aquí el eje de medida.</p><p>'+guide('Fin del tirón')+' Compara el inicio de la extracción con la cadera. El último contacto con el agua ocurre después.</p><p><a href="https://eurjhm.com/index.php/eurjhm/article/download/258/475" target="_blank" rel="noopener">Espinosa, 2011</a> estudió un caso en 3D. Sus máximos de codo no son objetivos para esta vista lateral.</p>')+
+  '<p>'+guide('Vertical')+' En el apoyo observa la mano de empuje '+(canoe?'sobre la cabeza.':'respecto a los ojos.')+'</p><p>Proyección lateral en 2D. El tronco une cadera y hombro. La pala se estima por las dos manos o por el eje detectado. Ambos ángulos parten de la vertical de la imagen. Un codo recto mide 180°. Los puntos ocultos pueden dar lecturas erróneas.</p>'
+}
+function readBody(m){
+ const p=pointsFor(m),r=bodyAngles(p,direction())
+ const line=analysis?.lines[frameOf(m)]
+ if(r.shaft==null&&line)r.shaft=Math.round(Math.abs(line.angle))
+ return r
+}
+function renderBody(){
+ if(!$('bodyReview').open||!simple()||busy||manual||moments.length!==3||v.seeking||!v.paused)return
+ const m=moments[selectedPhase]
+ if(Math.abs(v.currentTime-m.t)>.001)return
+ const p=pointsFor(m),canoe=val('boat')==='C1'
+ const z=$('zoom'),g=z.getContext('2d')
+ const coords=Object.values(p).filter(Boolean)
+ const bounds=k=>[Math.min(...coords.map(a=>a[k])),Math.max(...coords.map(a=>a[k]))]
+ const [l,r]=bounds(0),[t,b]=bounds(1)
+ const pad=Math.min(c.width,c.height)*.13
+ const scale=whole||!coords.length?1:Math.min(3,c.width/(r-l+2*pad),c.height/(b-t+2*pad))
+ const w=c.width/scale,h=c.height/scale
+ const x=scale<=1?0:Math.max(0,Math.min(c.width-w,(l+r-w)/2))
+ const y=scale<=1?0:Math.max(0,Math.min(c.height-h,(t+b-h)/2))
+ crop={x,y,w,h}
+ z.height=Math.round(z.width*h/w)
+ g.drawImage(v,x,y,w,h,0,0,z.width,z.height)
+ const u=z.width/w
+ g.scale(u,u);g.translate(-x,-y);g.lineCap='round'
+ function trace(a,b,color,dash=false){
+  if(!a||!b)return
+  g.strokeStyle=color;g.lineWidth=(dash?2:5)/u;g.setLineDash(dash?[8/u,7/u]:[])
+  g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()
+ }
+ const mint='#51ffdb',gold='#ffe562',pink='#ff99b9'
+ if(p.hip)trace(p.hip,[p.hip[0],y],mint,true)
+ if(p.head)trace([x,p.head[1]],[x+w,p.head[1]],pink,true)
+ if(p.water)trace(p.water,[p.hip?.[0]??x,p.water[1]],gold,true)
+ trace(p.hip,p.shoulder,mint);trace(p.hip,p.knee,mint);trace(p.knee,p.ankle,mint)
+ trace(p.upper,p.push,pink);trace(p.push,p.high,pink)
+ trace(p.lower,p.pull,'white');trace(p.pull,p.low,'white')
+ trace(p.high,p.low,gold);trace(p.low,p.water,gold,true)
+ const line=analysis?.lines[frameOf(m)]
+ if(line&&(!p.high||!p.low))trace(...[line.a,line.b].map(q=>q.map(n=>n*c.width/analysis.width)),gold)
+ for(const [key,q] of Object.entries(p)){
+  if(!q)continue
+  g.fillStyle=key==='water'?gold:key==='high'?pink:'white'
+  g.beginPath();g.arc(...q,(key==='water'?10:5)/u,0,7);g.fill()
+ }
+ const data=moments.map(readBody),a=data[selectedPhase]
+ // Coloca los valores sobre el fotograma, fuera del cuerpo.
+ g.setTransform(1,0,0,1,0,0)
+ g.font='bold 27px system-ui'
+ function badge(text,left,color){
+  const width=g.measureText(text).width+26
+  g.fillStyle='rgba(4,18,29,.88)'
+  const px=left?12:z.width-width-12
+  g.fillRect(px,12,width,46)
+  g.fillStyle=color;g.fillText(text,px+13,44)
+ }
+ if(a.trunk!=null)badge('Tronco '+a.trunk+'°',true,mint)
+ if(a.shaft!=null)badge('Pala '+a.shaft+'°',false,gold)
+ const deg=n=>n==null?'—':n+'°'
+ const height=n=>n==null?'sin referencia':Math.abs(n)<Math.max(6,c.width*.0075)?'a la altura de':n>0?'por encima de':'por debajo de'
+ const face=canoe?'la coronilla':'los ojos'
+ const contact=n=>n==null?'Marca la hoja en el agua y la cadera.':Math.abs(n)<6?'A la altura de la cadera.':n>0?'Delante de la cadera.':'Detrás de la cadera.'
+ $('origin').textContent=steps[selectedPhase]+' · '+(m.marked?'Marcas manuales o ajustadas':'Estimación automática')+' · 2D'
+ $('angleRead').textContent=(a.height==null?'Falta marcar la mano superior o '+face+'.':'Mano superior '+height(a.height)+' '+face+'.')+(selectedPhase===1?'':' Hoja en el agua · '+contact(a.reach))
+ const [entry,support]=data,notes=[]
+ if(entry.trunk!=null&&support.trunk!=null){
+  const d=support.trunk-entry.trunk
+  notes.push('De entrada a apoyo, el tronco '+(Math.abs(d)<3?'mantiene una inclinación similar.':'se inclina '+Math.abs(d)+'° '+(d>0?'más.':'menos.')))
+ }
+ if(support.height!=null)notes.push('En el apoyo la mano queda '+height(support.height)+' '+face+'. '+(canoe?'La guía la sitúa sobre la cabeza.':'La guía usa los ojos como referencia.'))
+ if(canoe&&entry.trunk!=null&&support.trunk!=null)notes.push('Esta inclinación no equivale a la flexión de cadera de la guía.')
+ if(entry.height!=null&&support.height!=null&&entry.height-support.height>Math.max(6,c.width*.0075))notes.push('La mano baja respecto a esa referencia entre entrada y apoyo.')
+ for(const [key,label] of [['pelvis','La cadera'],['kneePos','La rodilla']]){
+  if(entry[key]==null||support[key]==null)continue
+  const delta=support[key]-entry[key]
+  notes.push(label+(Math.abs(delta)<c.width*.012?' apenas cambia de posición.':' parece desplazarse hacia '+(delta>0?'proa.':'popa.')))
+ }
+ if(canoe&&support.leg==null)notes.push('Sin rodilla y tobillo visibles no se puede valorar la extensión de la pierna.')
+ $('insight').textContent=notes.join(' ')
+ const rows={trunk:'Tronco',shaft:'Pala',top:'Codo superior',bottom:'Codo inferior',hipAngle:'Cadera',leg:'Rodilla'}
+ $('comparison').innerHTML='<table><tr><th>Ángulos</th><th>Entrada</th><th>Apoyo</th><th>Salida</th></tr>'+Object.entries(rows).map(([key,name])=>'<tr><th>'+name+'</th>'+data.map(d=>'<td>'+deg(d[key])+'</td>').join('')+'</tr>').join('')+'</table><small>— Sin puntos suficientes. Fases aproximadas. Cadera = apertura entre tronco y muslo.</small>'
+ Array.from($('phaseTabs').children).forEach((el,i)=>el.setAttribute('aria-pressed',i===selectedPhase))
+}
+$('bodyReview').ontoggle=()=>{if($('bodyReview').open&&moments.length===3)selectMoment(step<0?0:step)}
+v.addEventListener('seeked',renderBody)
+$('zoom').onclick=e=>{
+ const m=moments[selectedPhase]
+ if(!crop||v.seeking||!v.paused||Math.abs(v.currentTime-m.t)>.001)return
+ const box=$('zoom').getBoundingClientRect()
+ pointsFor(m)[val('point')]=[crop.x+e.offsetX*crop.w/box.width,crop.y+e.offsetY*crop.h/box.height]
+ m.marked=true;renderBody()
+}
+$('erase').onclick=()=>{
+ const m=moments[selectedPhase];delete pointsFor(m)[val('point')];m.marked=true;renderBody()
+}
+$('fit').onclick=()=>{whole=!whole;$('fit').textContent=whole?'Ampliar':'Ver imagen completa';renderBody()}
+function shiftBody(delta){
+ const i=selectedPhase,m=moments[i],t=m.t+delta/sampleRate()
+ if(t<0||t>=v.duration||t<=moments[i-1]?.t||t>=moments[i+1]?.t||v.seeking)return
+ const frame=Math.floor(t*sampleRate())
+ moments[i]={t,thumb:previews[frame]||m.thumb,estimated:true}
+ if(!previews[frame])v.addEventListener('seeked',()=>{moments[i].thumb=thumbnail();explain()},{once:true})
+ selectMoment(i)
+}
+$('earlier').onclick=()=>shiftBody(-1)
+$('later').onclick=()=>shiftBody(1)
 layout()
 
 coach();update();render()

@@ -1,4 +1,4 @@
-# APEX Vision 0.5
+# APEX Vision 0.6
 
 ## Revisa una palada
 Abre index.html en Chrome y elige un video corto de lado. Elige canoa o kayak, indica hacia dónde avanza el bote y pulsa **Analizar mi palada**. Toca Entrada, Apoyo o Salida para ver dónde mirar. Desde Salida puedes repetir el movimiento a cámara lenta.
@@ -6,6 +6,18 @@ Abre index.html en Chrome y elige un video corto de lado. Elige canoa o kayak, i
 Si la pala queda oculta, pausa y guarda cada momento con la barra del video. En kayak sigue una sola hoja durante los tres momentos. Esta vista propone preguntas de observación. No puntúa al deportista.
 
 La vista sencilla toma 30 muestras por segundo de reproducción. La entrada y la salida son aproximaciones basadas en el barrido de la pala. Para revisar los cuadros originales y ajustar la frecuencia usa **Modo entrenador**.
+
+## Ver ángulos y posición de la pala
+Abre este panel tras analizar o guardar los tres momentos. Para cada fase puedes ver el fotograma ampliado, los ángulos de tronco y pala y una tabla con los codos. La línea turquesa une cadera y hombro, la amarilla sigue la pala y la rosa señala el brazo superior. El guion indica que faltan puntos.
+
+1. Comprueba la imagen con **Ajustar imagen y puntos**. Avanza o retrocede hasta el primer contacto, el paso por la vertical o el último contacto. Cambiar la imagen reinicia sus marcas. La fase estimada puede quedarse en el final del tirón, antes de la salida. Al ajustar una imagen solo cambian la revisión de esa palada y sus ángulos. El cálculo de ritmo y el CSV de detección conservan las muestras originales.
+2. Elige el punto y toca la imagen. Marca la hoja en el agua y la cadera para situar el contacto respecto al cuerpo. Si la espuma lo oculta, deja el punto sin marcar. La guía de kayak compara el inicio de la extracción con la cadera. El último contacto no evalúa por sí solo un retraso.
+3. En canoa marca la coronilla y en kayak la altura de los ojos. Comprueba la mano superior en entrada y apoyo. Para revisar si retrocedes, marca la misma referencia del casco, cadera y rodilla en esos momentos. Conserva el zoom y el sentido de avance. El tobillo de la misma pierna permite estimar el ángulo de rodilla. No marques articulaciones ocultas. La posición no identifica la fuerza de las piernas.
+4. Consulta **Referencias y límites**. Los puntos y ajustes se mantienen en memoria durante la revisión. Los videos y marcas no se envían al repositorio.
+
+El análisis automático conserva las posiciones visibles de brazos y cadera, y en kayak estima la altura de los ojos. Los roles de los brazos se aproximan por altura de las muñecas y pueden intercambiarse. Comprueba los puntos antes de interpretar los resultados. Piernas, coronilla, referencia del casco y contactos requieren marcado manual. En la revisión manual se puede completar todo desde cero.
+
+El tronco y la pala usan la vertical de pantalla como cero y muestran magnitudes sin signo. La pala usa las dos manos cuando están disponibles y en su defecto el eje detectado. El ángulo interno de cadera es hombro–cadera–rodilla, distinto de la flexión anatómica. La lectura depende de la perspectiva, la rotación, las oclusiones y el horizonte. Las diferencias pequeñas pueden deberse al marcado. Las tolerancias de visualización no son umbrales de rendimiento. Los enlaces de las guías proceden de las transcripciones aportadas. Véase también Espinosa (2011), registro 6 de research/Piraguismo.csv, para las diferencias con la captura tridimensional.
 
 ## Ver mis consejos
 Después de revisar la palada abre **Ver mis consejos**. Reproduce la serie a cámara lenta para contrastar el mensaje con la imagen. Cada ficha propone una observación, una pregunta y una práctica. En una selección manual o si faltan datos, la ficha explica cómo grabar mejor. Los videos se quedan en el dispositivo.
@@ -57,6 +69,7 @@ node scan.cjs video.mp4 resultado.csv izquierda > pala.csv
 node scan.cjs kayak.mp4 kayak.csv izquierda K1 > pala-kayak.csv
 node test_paddle.js
 node test_feedback.js
+node test_geometry.js
 ```
 El navegador usa MediaPipe por imagen. La línea de comandos usa las muñecas en C1 y los hombros en K1 de pose.py con seguimiento temporal. Los resultados pueden diferir. El código de paddle.js está incluido también en index.html para abrirlo sin servidor. Las pruebas verifican que ambos coincidan.
 

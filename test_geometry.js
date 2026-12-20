@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict')
+const {bodyAngles,bodyPoints}=require('./geometry')
+const fs=require('node:fs')
+assert.ok(fs.readFileSync('index.html','utf8').includes(fs.readFileSync('geometry.js','utf8')))
+const p={hip:[50,60],shoulder:[20,30],low:[15,60],high:[15,10],head:[20,20],
+ lower:[35,40],pull:[15,40],knee:[30,60],ankle:[30,80],water:[10,80],boat:[5,60]}
+const a=bodyAngles(p)
+assert.deepEqual(a,{trunk:45,shaft:0,top:null,bottom:90,leg:90,hipAngle:45,height:10,reach:40,pelvis:-45,kneePos:-25})
+assert.equal(bodyAngles(p,-1).reach,-40)
+assert.equal(bodyAngles({...p,hip:p.shoulder}).trunk,null)
+assert.equal(bodyAngles({}).height,null)
+assert.equal(bodyAngles({...p,knee:null}).leg,null)
+assert.deepEqual(bodyPoints([[p.low],[p.high]]).high,p.high)
+assert.equal(bodyPoints([[p.low],[]]).high,undefined)
+assert.deepEqual(bodyPoints(),{})
+console.log('OK geometry')
