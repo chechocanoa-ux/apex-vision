@@ -1,4 +1,14 @@
-# APEX Vision 0.8
+# APEX Vision 0.9
+
+## Probar la aplicación
+Para probarla en un computador, descarga [APEX-Vision.html](https://github.com/chechocanoa-ux/apex-vision/releases/download/v0.9.0/APEX-Vision.html) y ábrelo en Chrome. No necesitas cuenta de GitHub, instalar programas ni subir tus grabaciones al repositorio. Si el navegador de una empresa o centro educativo bloquea archivos HTML locales, usa la versión alojada una vez que esté disponible.
+
+Prueba primero con un MP4 H.264 lateral de 5 a 10 segundos a velocidad normal. El análisis funciona localmente y necesita conexión para descargar el detector. Los archivos seleccionados no se incluyen al compartir el enlace. Evita publicar videos personales en incidencias de GitHub.
+
+## Biblioteca y comparación
+Desde la vista sencilla, incluso sin video, abre **Biblioteca de técnica**, elige C1 o K1 y selecciona la fase. Consulta el video didáctico en el instante enlazado, el contexto de competición y un ejercicio. La selección reúne la guía y los registros bibliográficos de este repositorio. Los valores de un estudio o una transcripción no son umbrales automáticos de error.
+
+Tras guardar los tres momentos, abre **Comparar con otro video** y elige una referencia propia o autorizada. Alinea a mano entrada, apoyo y salida con la barra y guarda cada instante. Los botones avanzan o retroceden 1/30 de segundo. Compara la misma modalidad, lado, perspectiva, ritmo y tramo. Las marcas son temporales. No se distribuyen videos de atletas ni se califica tu parecido con ellos.
 
 ## Revisa una palada
 Abre index.html en Chrome y elige un video corto de lado. Elige canoa o kayak, indica hacia dónde avanza el bote y pulsa **Analizar mi palada**. Toca Entrada, Apoyo o Salida para ver dónde mirar. Desde Salida puedes repetir el movimiento a cámara lenta.

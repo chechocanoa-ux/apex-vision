@@ -1,4 +1,4 @@
-<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>APEX Vision · Laboratorio</title>
+<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>APEX Vision 0.9 · Técnica de canoa y kayak</title>
 <style>
 *{box-sizing:border-box}body{background:#091824;color:#e3eff9;font:16px/1.5 system-ui;margin:auto;padding:3vw;max-width:1240px}h1{letter-spacing:-1px;margin:0}b,a,output{color:#54e7ce}small{color:#aec1d0}main{display:grid;grid-template-columns:1.85fr 1fr;gap:18px;margin:22px 0}section,details{padding:18px;background:#112938;border-radius:16px}button,select,label{background:#23475a;color:white;border:0;padding:10px;border-radius:7px;margin:3px;cursor:pointer;font:inherit}label,button.primary{background:#c3f369;color:#092431;font-weight:bold;display:inline-block}canvas{width:100%;display:block;touch-action:none;cursor:crosshair;border-radius:8px}input[type=range]{width:100%;accent-color:#54e7ce}input[type=number]{width:65px;padding:6px}h2{margin:4px 0;font-size:19px}output{display:block;font-size:21px;margin:14px 0}summary{cursor:pointer}li{margin-bottom:15px}#log{max-height:240px;overflow:auto} @media(max-width:820px){main{display:block}section{margin-bottom:10px}}@media print{button,label,input,video,details{display:none}#log{max-height:none}}
 </style>
@@ -72,6 +72,16 @@ body:not(.simple) #easy{display:none}
 #practice #replayPart{width:100%;margin:12px 0}
 #practice #exercise{padding:10px;margin-top:12px}
 #verdict{color:#ffea8f}
+#learn,#referencePanel{max-width:600px;margin:16px auto;background:#0e2a39;padding:14px;border-radius:16px}
+#learn summary,#referencePanel summary,#learn a{color:#75f5d7;font-weight:700;cursor:pointer}
+#learn label,#referencePanel label{margin-top:14px}
+#learn details{padding:10px}
+#matchTabs{display:flex;margin:12px 0;gap:5px}
+#matchTabs button{flex:1;padding:4px;font-size:14px}
+#matchTabs [aria-pressed=true]{background:#bcff75;color:#07212a}
+#referenceFile,#refSeek{width:100%;max-width:100%}
+#refVideo,#userFrame{display:block;width:100%;max-height:28vh;object-fit:contain;background:#06131f;border-radius:8px}
+#easy #empty{margin:3vh auto}
 </style>
 <body class="simple">
 <header><h1>APEX <b>Vision</b></h1><button id="switchView">Modo entrenador</button></header>
@@ -85,7 +95,7 @@ body:not(.simple) #easy{display:none}
 <path d="M126 41l31 56m0 0 9 15" stroke="#c6ff77" stroke-width="5"/><path d="M157 97l9 15" stroke="#c6ff77" stroke-width="12"/>
 </svg>
 <h2>Descubre cómo remas</h2>
-<p>Elige un video corto, grabado de lado, donde se vean tus manos y la pala completa.</p>
+<p>Prueba con un MP4 de 5 a 10 segundos, grabado de lado y a velocidad normal. Asegúrate de que se vean las manos y toda la pala.</p>
 <button class="primary choose">Elegir video</button>
 <small>El video se queda en tu dispositivo. Necesitas conexión para cargar el detector.</small>
 </div>
@@ -169,6 +179,26 @@ body:not(.simple) #easy{display:none}
 <small>Guía de observación · El apoyo se estima cuando la pala pasa por la vertical. Los ejercicios son propuestas de práctica.</small>
 <small><a target="_blank" rel="noopener" href="https://doi.org/10.47197/retos.v0i15.35001">Ritmo y técnica · Alacid</a> · <span id="source"></span></small>
 </details>
+<details id="referencePanel" hidden>
+<summary>Comparar con otro video</summary>
+<p>Elige una grabación propia o autorizada, por ejemplo de un deportista de élite. Busca la misma modalidad, lado, perspectiva y ritmo.</p>
+<label for="referenceFile">Elegir video de referencia</label>
+<input type="file" accept="video/*" id="referenceFile">
+<small id="refMessage" role="status">La comparación es visual. Ambos videos se quedan en tu dispositivo.</small>
+<div id="refReady" hidden>
+<div id="matchTabs"></div>
+<small>Tu palada</small>
+<img alt="Momento de tu palada" id="userFrame">
+<small>Referencia</small>
+<video id="refVideo" playsinline preload="auto" muted></video>
+<input type="range" aria-label="Buscar el mismo instante en la referencia" min="0" max="1" step="0.001" id="refSeek" value="0">
+<button id="refBack">← Antes</button> <button id="refNext">Después →</button>
+<p id="matchCue"></p>
+<button class="primary" id="saveRef">Guardar este instante</button>
+<button class="quiet" id="removeRef">Quitar referencia</button>
+<small>Las marcas son manuales y solo duran esta sesión. Revisa los contactos con el agua en ambos videos.</small>
+</div>
+</details>
 <div id="series" hidden>
 <label for="stroke">Ver otra palada</label><select id="stroke"></select>
 <details id="compare"><summary>Comparar el ritmo de los dos lados</summary>
@@ -179,7 +209,25 @@ body:not(.simple) #easy{display:none}
 <button class="quiet" id="restart">Volver a elegir</button>
 </div>
 <button class="quiet choose">Cambiar video</button>
-</div></div></div>
+</div></div>
+<details id="learn">
+<summary>Biblioteca de técnica</summary>
+<label for="discipline">Modalidad</label>
+<select id="discipline"><option value="C1">Canoa · C1</option><option value="K1">Kayak · K1</option></select>
+<label for="lesson">Momento de la palada</label>
+<select id="lesson"></select>
+<div id="reading" aria-live="polite"></div>
+<details><summary>Qué se ha medido en competición</summary>
+<div id="elite"></div>
+<p>En doce pruebas olímpicas de 500 y 1000 m la velocidad y la frecuencia tendieron a bajar. Compara el mismo tramo y la misma distancia. Esos resultados no fijan un ritmo ideal para 200 m.</p>
+<a href="https://repositorio.uam.es/server/api/core/bitstreams/15965099-c983-4bea-9451-195085752f64/content" target="_blank" rel="noopener">Alacid y cols. · Pekín 2008</a>
+</details>
+<details><summary>Practicar un gesto</summary>
+<select id="exerciseTopic" aria-label="Gesto para practicar"></select>
+<div id="practiceNote"></div>
+</details>
+</details>
+</div>
 <main><section><label>Abrir video local<input id=file hidden type=file accept="video/*"></label> <span id=nameTag>MP4 recomendado</span>
 <video id=v hidden playsinline muted preload=auto ></video><canvas id=c></canvas>
 <div><button id="autoPose">Detectar pose</button><button id="hidePose">Ocultar pose</button></div>
@@ -554,6 +602,7 @@ function bodyAngles(p,dir=1){
 if(typeof module!=='undefined')module.exports={bodyAngles,bodyPoints}
 let previews=[],analysis=null, scanning=false
 function clearPaddle(){
+ removeReference();$('referencePanel').hidden=true
  currentTrace=null;$('patterns').hidden=true;$('patterns').open=false
  observations={};$('practice').hidden=true;$('practice').open=false
  bodyCache={};$('bodyReview').hidden=true;$('bodyReview').open=false
@@ -900,6 +949,9 @@ function pointsFor(m){
  return m.points
 }
 function prepareBody(){
+ $('referencePanel').hidden=false
+ if($('referencePanel').open)showMatch(matchIndex)
+ if(val('discipline')!==val('boat'))libraryFor(val('boat'))
  const canoe=val('boat')==='C1'
  $('bodyReview').hidden=false
  $('point').replaceChildren(...Object.entries(jointNames).map(([k,t])=>new Option(k==='head'?(canoe?'Coronilla':'Altura de los ojos'):t,k)))
@@ -1317,6 +1369,75 @@ $('inspectPattern').onclick=()=>{
  renderPractice();$('practice').open=true
  $('practice').scrollIntoView({block:'start'})
 }
+function showReading(){
+ const boat=val('discipline'),phase=val('lesson')
+ $('reading').innerHTML='<p>'+cues[boat][phase]+'</p>'
+ $('elite').innerHTML=boat==='K1'?
+ '<p>En kayak de élite, el perfil de fuerza cambia con la cadencia. Una grabación lateral no mide esa fuerza.</p><a href="https://doi.org/10.1123/jab.2014-0114" target="_blank" rel="noopener">Kayak de élite · fuerza y cadencia</a><p>Espinosa registró en un caso máximos de codo de 176° y 166° en 3D. No son objetivos para el apoyo en una toma lateral.</p><a href="https://eurjhm.com/index.php/eurjhm/article/download/258/475" target="_blank" rel="noopener">Espinosa · análisis 3D</a>':
+ '<p>En canoa, distingue la arrancada del ritmo de carrera antes de comparar el recorrido de las manos. Un estudio de caso no establece un ángulo ideal.</p><a href="https://doi.org/10.2478/v10078-011-0036-7" target="_blank" rel="noopener">Canoa · estudio de caso sobre ritmo y técnica</a>'
+}
+function showExercise(){
+ const [,, ,question,note,drill,verify]=practiceTopics[val('discipline')][Number(val('exerciseTopic'))]
+ $('practiceNote').innerHTML='<strong>'+question+'</strong><p>'+note+'</p><b>Prueba</b><p>'+drill+'</p><b>Vuelve a grabarte</b><p>'+verify+'</p>'
+}
+function libraryFor(boat){
+ $('discipline').value=boat
+ $('lesson').replaceChildren(...Object.keys(cues[boat]).map(k=>new Option(k,k)))
+ $('lesson').value='Entrada'
+ $('exerciseTopic').replaceChildren(...practiceTopics[boat].map(([title],i)=>new Option(title,i)))
+ showReading();showExercise()
+}
+$('discipline').onchange=()=>libraryFor(val('discipline'))
+$('lesson').onchange=showReading
+$('exerciseTopic').onchange=showExercise
+libraryFor('C1')
+const rv=$('refVideo')
+let refUrl=null,anchors=[],matchIndex=0
+function removeReference(){
+ if(refUrl){rv.removeAttribute('src');rv.load();URL.revokeObjectURL(refUrl)}
+ refUrl=null;anchors=[];$('referenceFile').value=''
+ $('refReady').hidden=true;$('refMessage').textContent='La comparación es visual. Ambos videos se quedan en tu dispositivo.'
+}
+function showMatch(i){
+ if(!moments[i])return
+ matchIndex=i
+ $('userFrame').src=moments[i].thumb
+ $('matchCue').textContent=['Busca el primer contacto de la hoja con el agua. Compara dónde entra respecto a la cadera.','Busca la pala vertical. Compara la altura de la mano de empuje y la postura del tronco.','Busca el último contacto con el agua. Distingue cuándo empieza a subir la hoja y cuándo queda libre.'][i]
+ $('matchTabs').replaceChildren(...steps.map((label,k)=>{
+  const btn=document.createElement('button')
+  btn.textContent=label+(anchors[k]!=null?' ✓':'')
+  btn.setAttribute('aria-pressed',i===k)
+  btn.onclick=()=>{selectMoment(k);showMatch(k)}
+  return btn
+ }))
+ if(anchors[i]!=null)rv.currentTime=anchors[i]
+ $('refSeek').value=rv.currentTime
+}
+$('referenceFile').onchange=()=>{
+ const f=$('referenceFile').files[0]
+ if(!f)return
+ removeReference();refUrl=URL.createObjectURL(f);rv.src=refUrl
+}
+rv.onloadeddata=()=>{
+ if(!refUrl||!Number.isFinite(rv.duration))return
+ $('refReady').hidden=false;$('refSeek').max=rv.duration
+ showMatch(0)
+}
+rv.onerror=()=>{if(refUrl){removeReference();$('refMessage').textContent='No se pudo leer la referencia. Prueba un MP4 H.264.'}}
+$('refSeek').oninput=()=>{rv.currentTime=Number(val('refSeek'))}
+rv.onseeked=()=>{$('refSeek').value=rv.currentTime}
+$('refBack').onclick=()=>{rv.currentTime=Math.max(0,rv.currentTime-1/30)}
+$('refNext').onclick=()=>{rv.currentTime=Math.min(rv.duration,rv.currentTime+1/30)}
+$('saveRef').onclick=()=>{
+ const t=rv.currentTime
+ if(anchors.some((n,i)=>i<matchIndex?n>=t:i>matchIndex&&n<=t)){
+  $('refMessage').textContent='Revisa el orden de entrada, apoyo y salida.';return
+ }
+ anchors[matchIndex]=t;showMatch(matchIndex)
+ $('refMessage').textContent=steps[matchIndex]+' guardada. Selecciona otro momento para comparar.'
+}
+$('removeRef').onclick=removeReference
+$('referencePanel').ontoggle=()=>{if($('referencePanel').open){v.pause();showMatch(matchIndex)}}
 layout()
 
 coach();update();render()
