@@ -1,4 +1,4 @@
-<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>APEX Vision 0.9 · Técnica de canoa y kayak</title>
+<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>APEX Vision 1.0 · Técnica de canoa y kayak</title>
 <style>
 *{box-sizing:border-box}body{background:#091824;color:#e3eff9;font:16px/1.5 system-ui;margin:auto;padding:3vw;max-width:1240px}h1{letter-spacing:-1px;margin:0}b,a,output{color:#54e7ce}small{color:#aec1d0}main{display:grid;grid-template-columns:1.85fr 1fr;gap:18px;margin:22px 0}section,details{padding:18px;background:#112938;border-radius:16px}button,select,label{background:#23475a;color:white;border:0;padding:10px;border-radius:7px;margin:3px;cursor:pointer;font:inherit}label,button.primary{background:#c3f369;color:#092431;font-weight:bold;display:inline-block}canvas{width:100%;display:block;touch-action:none;cursor:crosshair;border-radius:8px}input[type=range]{width:100%;accent-color:#54e7ce}input[type=number]{width:65px;padding:6px}h2{margin:4px 0;font-size:19px}output{display:block;font-size:21px;margin:14px 0}summary{cursor:pointer}li{margin-bottom:15px}#log{max-height:240px;overflow:auto} @media(max-width:820px){main{display:block}section{margin-bottom:10px}}@media print{button,label,input,video,details{display:none}#log{max-height:none}}
 </style>
@@ -82,6 +82,31 @@ body:not(.simple) #easy{display:none}
 #referenceFile,#refSeek{width:100%;max-width:100%}
 #refVideo,#userFrame{display:block;width:100%;max-height:28vh;object-fit:contain;background:#06131f;border-radius:8px}
 #easy #empty{margin:3vh auto}
+#tools{padding:8px 10px 12px}
+#tools #stage{margin:4px -10px;background:#030d14}
+#tools #stage canvas{width:100%;height:auto;max-height:none;border-radius:0}
+#views,#frameNav{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#views button,#frameNav button{margin:0;padding:5px;font-size:14px}
+#views button{flex:1}
+#frameNav button{min-width:50px;background:#173243;color:#8df4db;font-weight:700}
+#views [aria-pressed=true]{color:#06212a;background:#bffc78;font-weight:700}
+#frameNumber{font-size:13px;font-variant-numeric:tabular-nums;text-align:center}
+#tools #transport{padding:5px 0}
+#transport button{margin:0;padding:6px}
+#tools small,#tools #fallbackRate{font-size:13px;line-height:1.4;color:#b6cfd8;margin:7px 0}
+#fileRate{width:72px}
+#layers details{padding:12px;margin:9px 0 0;background:#102a37}
+#layers summary{color:#85eadc;font-weight:600}
+#layers button{font-size:14px}
+#tools textarea{box-sizing:border-box;width:100%;background:#071822;color:#fff;border:1px solid #559694;font:inherit;padding:8px;border-radius:7px}
+#measures{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+#measures span{background:#143441;border-radius:6px;padding:5px 8px;font-size:14px}
+#measures b{color:#c5ff86}
+#tools #stage canvas.editing{cursor:crosshair;touch-action:manipulation}
+#issueLink{display:block;margin:8px 0}
+#review{align-items:start}
+@media(min-width:781px){#review>div:first-child{min-width:0;position:sticky;top:8px;max-height:96vh;overflow:auto}}
+@media(max-width:450px){#views button,#transport button{font-size:12px}#tools{padding:6px 7px}#tools #stage{margin-inline:-7px}}
 </style>
 <body class="simple">
 <header><h1>APEX <b>Vision</b></h1><button id="switchView">Modo entrenador</button></header>
@@ -100,7 +125,55 @@ body:not(.simple) #easy{display:none}
 <small>El video se queda en tu dispositivo. Necesitas conexión para cargar el detector.</small>
 </div>
 <div id="review" hidden>
-<div><div id="movie"><div id="stage"></div><div id="transport"><button id="watch">Reproducir</button><button id="slow">Cámara lenta</button></div></div></div>
+<div><div id="movie"><div id="tools">
+<div id="views" role="group" aria-label="Vista del video">
+<button data-view="clean" aria-pressed="true">Video</button>
+<button data-view="angles" aria-pressed="false">Ángulos</button>
+<button data-view="path" aria-pressed="false">Pala</button>
+<button data-view="guide" aria-pressed="false">Errores</button>
+</div>
+<div id="stage"></div>
+<div id="transport"><button id="watch">Reproducir</button><button id="slow">Cámara lenta</button></div>
+<div id="frameNav">
+<button id="frameBack" aria-label="Fotograma anterior">−1</button>
+<span id="frameNumber"></span>
+<button id="frameNext" aria-label="Fotograma siguiente">+1</button>
+</div>
+<label id="fallbackRate">Avance aproximado · fps <input id="fileRate" type="number" min="1" max="240" step="any" value="30"></label>
+<div id="layers" hidden>
+<div id="measures"></div>
+<div id="pathOptions" hidden>
+<label for="pathPoint">Seguir en la imagen</label>
+<select id="pathPoint"><option value="center">Centro del tramo de pértiga detectado</option><option value="tip">Punta de la hoja · marcar a mano</option><option value="water">Contacto con el agua · marcar a mano</option></select>
+<small id="pathExplain"></small>
+</div>
+<div id="coaching" hidden>
+<select id="issue" aria-label="Gesto para revisar"></select>
+<strong id="issueQuestion"></strong>
+<p id="issueTip"></p>
+<small id="method"></small><a id="issueLink" target="_blank" rel="noopener"></a>
+<details><summary>Qué probar y cómo verificarlo</summary><p id="issueTest"></p></details>
+</div>
+<details id="editor">
+<summary>Marcar o corregir puntos</summary>
+<select id="landmark" aria-label="Punto para editar"></select>
+<small>Con el video en pausa, toca la imagen para situar el punto. Vuelve a tocar para moverlo. Usa −1 y +1 para seguir el gesto.</small>
+<button id="removeMark">Quitar punto</button><button id="undoMark">Deshacer</button>
+</details>
+<small id="provenance"></small>
+<div><button id="compareA">Fijar cuadro para comparar</button> <button id="jumpA" hidden>Volver al fijo</button></div>
+<small id="delta"></small>
+<small id="deltaHelp" hidden>Actual menos fijo. Si el ángulo del codo disminuye, se ha doblado más en esta vista. Compara el mismo lado y comprueba las marcas.</small>
+<details id="evidenceTools">
+<summary>Guardar para el deportista</summary>
+<label for="frameNote">Consigna para este fotograma</label>
+<textarea id="frameNote" rows="2" maxlength="180" placeholder="Escribe qué revisar en la próxima pasada"></textarea>
+<button id="saveShot">Imagen PNG</button><button id="saveMeasurements">Datos CSV</button>
+<small>El CSV incluye el cuadro actual, el fijo y los que editaste o anotaste. Al cambiar de video se borran los ajustes.</small>
+</details>
+</div>
+</div>
+</div></div>
 <div>
 <div id="setup">
 <div class="kicker">Tu grabación</div><h2>¿Cómo remas?</h2>
@@ -712,7 +785,7 @@ function draw(){
   const current=t<moments[0].t-.06||t>moments[2].t+.26?-1:t<moments[1].t-.01?0:t<moments[2].t-.01?1:2
   if(current!==step){step=current;explain()}
  }
- ctx.drawImage(v,0,0);if(!simple()||scanning)paint();showPaddle();drawTrace();if(simple()&&$('practice').open)mirrorStroke();$('seek').value=v.currentTime;$('time').textContent=v.currentTime.toFixed(3)+' s'
+ ctx.drawImage(v,0,0);if(!simple()||scanning)paint();if(!simple())showPaddle();else if(!scanning&&!busy)drawPlayer();drawTrace();if(simple()&&$('practice').open)mirrorStroke();$('seek').value=v.currentTime;$('time').textContent=v.currentTime.toFixed(3)+' s'
  ctx.strokeStyle='#bef94b';ctx.fillStyle='#ff9036';ctx.lineWidth=c.width/230
  ctx.beginPath();pts.forEach(([x,y])=>ctx.lineTo(x,y));ctx.stroke()
  for(let [x,y] of pts){ctx.beginPath();ctx.arc(x,y,c.width/110,0,7);ctx.fill()}
@@ -732,7 +805,7 @@ function update(){
  answer=calc(pts,m);$('result').textContent=answer===null?'—':answer.toFixed(1)+'°';draw()
 }
 function reset(){pts=[];update()}
-c.onclick=e=>{if(simple()){if(!busy)$('watch').click();return}if(scanning)return;v.pause();let r=c.getBoundingClientRect()
+c.onclick=e=>{if(simple()){if(!busy){if(layer!=='clean'&&$('editor').open)editPlayer(e);else $('watch').click()}return}if(scanning)return;v.pause();let r=c.getBoundingClientRect()
  if(pinning){
   const msg=val('obs').trim()
   if(msg){notes.push([(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height,msg]);$('obs').value=''}
@@ -761,7 +834,7 @@ if(rows.some(r=>r.slice(0,5).join()==row.slice(0,5).join()))return alert('Regist
 rows.push(row);render()}
 $('undo').onclick=()=>{rows.pop();render()}
 $('exportB').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([['tiempo_s,bote,lado,fase,medida,grados,ancho,alto,x1,y1,x2,y2,x3,y3',...rows.map(r=>r.concat(Array(14-r.length).fill('')).join(','))].join('\n')]));a.download='APEX.csv';a.click()}
-$('file').onchange=e=>{let f=e.target.files[0];if(!f||rows.length&&!confirm('¿Descargaste el CSV? Al cambiar se vaciará el registro.'))return;moments=[];previews=[];clearPaddle();resetPins();reference=[];joints=[];last=-1;active=false;rows=[];render();$('demo').innerHTML='';$('nameTag').textContent=f.name;if(url)URL.revokeObjectURL(url);v.src=url=URL.createObjectURL(f);e.target.value='';v.playbackRate=1;$('rate').value='1'}
+$('file').onchange=e=>{let f=e.target.files[0];if(!f||(rows.length||marks.size||frameNotes.size)&&!confirm('Al cambiar perderás tus marcas y notas. ¿Continuar?'))return;loadTimeline(f);moments=[];previews=[];clearPaddle();resetPins();reference=[];joints=[];last=-1;active=false;rows=[];render();$('demo').innerHTML='';$('nameTag').textContent=f.name;if(url)URL.revokeObjectURL(url);v.src=url=URL.createObjectURL(f);e.target.value='';v.playbackRate=1;$('rate').value='1'}
 const cues={"C1": {"Posición base": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=38s\">C1 · 00:38</a> · Comprueba la alineación inicial de rodilla de apoyo, cadera y cabeza. La rodilla apoyada identifica el lado de paleo. Si el casco la tapa, deja la alineación sin evaluar.", "Entrada": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=111s\">C1 · 01:51</a> · Marca el primer contacto. Observa cómo se coordinan el alcance y la flexión de cadera. La fuente cita 40–45° de flexión y 20–30° de rotación. La inclinación del tronco en pantalla es otra variable. La rotación requiere otra vista.", "Inmersión completa": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=145s\">C1 · 02:25</a> · Marca el primer cuadro con toda la hoja sumergida. Compara el tiempo desde el contacto entre paladas. Si hay espuma, anota la incertidumbre.", "Tracción": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=180s\">C1 · 03:00</a> · Sigue la elevación del tronco y el desplazamiento de las caderas respecto a la cubierta. No deduzcas la fuerza ni la aceleración del bote.", "Vertical": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=214s\">C1 · 03:34</a> · Busca la pértiga perpendicular al agua. Comprueba si el brazo inferior sigue extendido cerca del agua y la mano superior queda sobre la cabeza.", "Fin del tirón": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=180s\">C1 · 03:00</a> · Registra el último cuadro antes de la extracción. La transcripción cita 45–50° con la horizontal en 03:00 y 90–100° con el agua en 03:34. Podrían ser instantes o convenciones distintos. No puntuar. Separa la posible corrección en J si es visible.", "Salida": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=294s\">C1 · 04:54</a> · Observa el ascenso de la hoja y la flexión del codo inferior. Una vista frontal ayuda a verificar la salida de canto hacia afuera.", "Hoja fuera": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=332s\">C1 · 05:32</a> · Marca el primer cuadro con la hoja libre. Compara cuánto dura la extracción. Observa cuándo comienza el avance del hombro.", "Recobro": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=368s\">C1 · 06:08</a> · Retorno. Sigue el avance de la mano superior y la extensión del brazo inferior. Si la trayectoria cambia entre ciclos, ensaya un retorno continuo a ritmo cómodo y repite la toma.", "Ataque aéreo": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=404s\">C1 · 06:44</a> · Marca el alcance máximo previo al contacto. Distingue el avance de la mano de la flexión del tronco. La fuente agrupa parte de este gesto con el ataque. No estimes el centro de gravedad en centímetros con esta vista."}, "K1": {"Posición base": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=39s\">K1 · 00:39</a> · Observa la postura sentado. Referencias didácticas de la fuente para tronco adelantado 10–15°, piernas 110–120° y pies 60–70° respecto al eje longitudinal. No evalúes segmentos ocultos.", "Entrada": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=78s\">K1 · 01:18</a> · Primer contacto. Comprueba el brazo de tracción extendido y el puño alineado. La fuente cita 30–45° para la pala sin precisar aquí el eje. No compares con la vertical de pantalla.", "Inmersión completa": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=117s\">K1 · 01:57</a> · Marca la inmersión completa. La fuente cita 65–75° al terminar el ataque (01:18), con eje pendiente de verificar. Observa la mano de empuje cerca de la sien y la pierna flexionada del lado de ataque.", "Tracción": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=151s\">K1 · 02:31</a> · Observa si el codo de tracción se flexiona antes de completar la entrada. Si se repite, prueba a acompañar la inmersión con el brazo largo sin bloquearlo. Compara ambos lados a igual cadencia.", "Vertical": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=191s\">K1 · 03:11</a> · Comprueba la aproximación a la perpendicular del agua y la altura de la mano de empuje respecto a los ojos. Observa la extensión de la pierna del lado activo si es visible.", "Fin del tirón": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=224s\">K1 · 03:44</a> · Localiza el comienzo de la extracción respecto a la cadera. Compara los lados con la misma perspectiva. La posición de la hoja no demuestra el fin de la fuerza.", "Salida": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=224s\">K1 · 03:44</a> · Revisa si la hoja se aleja del casco y sale de canto. Usa una vista frontal para el desplazamiento lateral. Las salpicaduras aisladas no demuestran un fallo.", "Hoja fuera": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=262s\">K1 · 04:22</a> · Marca el primer cuadro sin contacto. Mide hasta la entrada de la hoja contraria para el intervalo aéreo entre paladas.", "Recobro": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=296s\">K1 · 04:56</a> · Subida de la hoja. Observa la pértiga cerca de la horizontal y la mano que asciende hacia la sien. Los dos ángulos rectos descritos en 05:31 son referencias visuales dependientes de la perspectiva.", "Ataque aéreo": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=331s\">K1 · 05:31</a> · Desde el alcance máximo hasta el contacto, sigue la extensión del codo y la muñeca alineada. Selecciona el lado de la hoja que va a entrar. La transcripción termina incompleta."}}
 $('phase').replaceChildren(...Object.keys(cues.C1).map(x=>new Option(x,x)))
 $('phase').value='Vertical'
@@ -790,7 +863,7 @@ function layout(){
 function screen(id){
  for(const name of ['setup','waiting','outcome'])$(name).hidden=name!==id
  $('empty').hidden=!!v.videoWidth;$('review').hidden=!v.videoWidth
- $('switchView').disabled=busy
+ $('switchView').disabled=busy;$('tools').inert=busy
  document.querySelectorAll('.choose').forEach(el=>el.disabled=busy)
 }
 function instructions(){
@@ -931,22 +1004,17 @@ v.addEventListener('loadeddata',()=>{
 $('switchView').onclick=()=>{
  if(scanning||busy||loading)return
  repeatEnd=null;v.pause();document.body.classList.toggle('simple');layout()
- $('kind').value=val('boat');$('heading').value=val('bow')
+ $('kind').value=val('boat');$('heading').value=val('bow');playerIssue()
  instructions();screen(moments.length&&!manual?'outcome':'setup');reset()
 }
 document.querySelectorAll('.choose').forEach(b=>b.onclick=()=>$('file').click())
-const jointNames={water:'Hoja en el agua',hip:'Cadera',shoulder:'Hombro visible',head:'Referencia de altura',high:'Mano superior',low:'Mano inferior',upper:'Hombro de empuje',push:'Codo de empuje',lower:'Hombro de tracción',pull:'Codo de tracción',knee:'Rodilla visible',ankle:'Tobillo de esa pierna',boat:'Marca fija del bote'}
+const jointNames={tip:'Punta de la hoja',water:'Hoja en el agua',hip:'Cadera',shoulder:'Hombro visible',head:'Referencia de altura',high:'Mano superior',low:'Mano inferior',upper:'Hombro de empuje',push:'Codo de empuje',lower:'Hombro de tracción',pull:'Codo de tracción',knee:'Rodilla visible',ankle:'Tobillo de esa pierna',boat:'Marca fija del bote'}
 let selectedPhase=0,whole=false,crop=null,bodyCache={}
 const direction=()=>analysis?.dir??Number(val('heading'))
 const sampleRate=()=>analysis?.fps||30
 const frameOf=m=>Math.floor(m.t*sampleRate()+.001)
 function pointsFor(m){
- if(!m.points){
-  m.points=bodyPoints(analysis?.poses?.[frameOf(m)])
-  const eye=analysis?.eyeMarks?.[frameOf(m)]
-  if(eye)m.points.head=eye
- }
- return m.points
+ return {...rawPoints(m),...marks.get(timeKey(m.t))}
 }
 function prepareBody(){
  $('referencePanel').hidden=false
@@ -968,7 +1036,7 @@ function prepareBody(){
 }
 function readBody(m){
  const p=pointsFor(m),r=bodyAngles(p,direction())
- const line=analysis?.lines[frameOf(m)]
+ const line=timeKey((frameOf(m)+.25)/sampleRate())===timeKey(m.t)?analysis?.lines[frameOf(m)]:null
  if(r.shaft==null&&line)r.shaft=Math.round(Math.abs(line.angle))
  return r
 }
@@ -1004,7 +1072,7 @@ function renderBody(){
  trace(p.upper,p.push,pink);trace(p.push,p.high,pink)
  trace(p.lower,p.pull,'white');trace(p.pull,p.low,'white')
  trace(p.high,p.low,gold);trace(p.low,p.water,gold,true)
- const line=analysis?.lines[frameOf(m)]
+ const line=timeKey((frameOf(m)+.25)/sampleRate())===timeKey(m.t)?analysis?.lines[frameOf(m)]:null
  if(line&&(!p.high||!p.low))trace(...[line.a,line.b].map(q=>q.map(n=>n*c.width/analysis.width)),gold)
  for(const [key,q] of Object.entries(p)){
   if(!q)continue
@@ -1028,7 +1096,7 @@ function renderBody(){
  const height=n=>n==null?'sin referencia':Math.abs(n)<Math.max(6,c.width*.0075)?'a la altura de':n>0?'por encima de':'por debajo de'
  const face=canoe?'la coronilla':'los ojos'
  const contact=n=>n==null?'Marca la hoja en el agua y la cadera.':Math.abs(n)<6?'A la altura de la cadera.':n>0?'Delante de la cadera.':'Detrás de la cadera.'
- $('origin').textContent=steps[selectedPhase]+' · '+(m.marked?'Marcas manuales o ajustadas':'Estimación automática')+' · 2D'
+ $('origin').textContent=steps[selectedPhase]+' · '+(m.marked||marks.has(timeKey(m.t))?'Marcas manuales o ajustadas':'Estimación automática')+' · 2D'
  $('angleRead').textContent=(a.height==null?'Falta marcar la mano superior o '+face+'.':'Mano superior '+height(a.height)+' '+face+'.')+(selectedPhase===1?'':' Hoja en el agua · '+contact(a.reach))
  const [entry,support]=data,notes=[]
  if(entry.trunk!=null&&support.trunk!=null){
@@ -1055,15 +1123,16 @@ $('zoom').onclick=e=>{
  const m=moments[selectedPhase]
  if(!crop||v.seeking||!v.paused||Math.abs(v.currentTime-m.t)>.001)return
  const box=$('zoom').getBoundingClientRect()
- pointsFor(m)[val('point')]=[crop.x+e.offsetX*crop.w/box.width,crop.y+e.offsetY*crop.h/box.height]
- m.marked=true;renderBody()
+ putMark(timeKey(m.t),val('point'),[crop.x+e.offsetX*crop.w/box.width,crop.y+e.offsetY*crop.h/box.height])
 }
 $('erase').onclick=()=>{
- const m=moments[selectedPhase];delete pointsFor(m)[val('point')];m.marked=true;renderBody()
+ const m=moments[selectedPhase];putMark(timeKey(m.t),val('point'),null)
 }
 $('fit').onclick=()=>{whole=!whole;$('fit').textContent=whole?'Ampliar':'Ver imagen completa';renderBody()}
 function shiftBody(delta){
- const i=selectedPhase,m=moments[i],t=m.t+delta/sampleRate()
+ const i=selectedPhase,m=moments[i],target=nFrame(m.t)+delta
+ if(target<0||target>lastFrame())return
+ const t=seconds(target)
  if(t<0||t>=v.duration||t<=moments[i-1]?.t||t>=moments[i+1]?.t||v.seeking)return
  const frame=Math.floor(t*sampleRate())
  moments[i]={t,thumb:previews[frame]||m.thumb,estimated:true}
@@ -1438,6 +1507,361 @@ $('saveRef').onclick=()=>{
 }
 $('removeRef').onclick=removeReference
 $('referencePanel').ontoggle=()=>{if($('referencePanel').open){v.pause();showMatch(matchIndex)}}
+// Tiempos de presentación de videos MP4/MOV sin fragmentar.
+// Leer solo cabeceras y moov para evitar cargar todo el video en memoria.
+async function frameTimes(file){
+ try{
+  for(let offset=0,n=0;offset+8<=file.size&&n<512;n++){
+   const d=new DataView(await file.slice(offset,offset+16).arrayBuffer())
+   const header=d.getUint32(0)===1?16:8
+   const size=header===16?Number(d.getBigUint64(8)):d.getUint32(0)
+   if(size<header||size>file.size-offset)return []
+   if(d.getUint32(4)===0x6d6f6f76){
+    if(size>32*1024*1024)return []
+    return parseMovie(new DataView(await file.slice(offset+header,offset+size).arrayBuffer()))
+   }
+   offset+=size
+  }
+ }catch{}
+ return []
+}
+function parseMovie(d){
+ function boxes(start,end,type){
+  const result=[]
+  for(let i=start;i+8<=end;){
+   const size=d.getUint32(i)
+   if(size<8||i+size>end)throw Error('Caja inválida')
+   if(String.fromCharCode(...new Uint8Array(d.buffer,d.byteOffset+i+4,4))===type)result.push([i+8,i+size])
+   i+=size
+  }
+  return result
+ }
+ const find=(parent,type)=>boxes(...parent,type)[0]
+ const root=[0,d.byteLength]
+ if(find(root,'mvex'))return []
+ for(const track of boxes(...root,'trak')){
+  const media=find(track,'mdia')
+  if(d.getUint32(find(media,'hdlr')[0]+8)!==0x76696465)continue
+  const md=find(media,'mdhd')[0]
+  const scale=d.getUint32(md+(d.getUint8(md)?20:12))
+  if(!scale)return []
+  const ed=find(track,'edts'),el=ed&&find(ed,'elst')
+  let start=null
+  if(el){
+   const p=el[0],long=d.getUint8(p)
+   if(d.getUint32(p+4)!==1)return []
+   start=long?Number(d.getBigInt64(p+16)):d.getInt32(p+12)
+   if(start<0||d.getUint32(p+(long?24:16))!==65536)return []
+  }
+  const table=find(find(media,'minf'),'stbl')
+  const times=[]
+  let clock=0
+  for(const type of ['stts','ctts']){
+   const box=find(table,type)
+   if(!box)continue
+   const [p,end]=box,count=d.getUint32(p+4)
+   if(p+8+8*count>end)return []
+   let j=0
+   for(let i=p+8;i<p+8+count*8;i+=8){
+    const run=d.getUint32(i),dt=type==='ctts'&&d.getUint8(p)===1?d.getInt32(i+4):d.getUint32(i+4)
+    if(!run||j+run>500000)return []
+    for(let k=0;k<run;k++,j++){
+     if(type==='stts'){times.push(clock);clock+=dt}
+     else if(j<times.length)times[j]+=dt
+     else return []
+    }
+   }
+   if(j!==times.length)return []
+  }
+  times.sort((a,b)=>a-b)
+  start??=times[0]
+  const visible=times.filter(t=>t>=start).map(t=>(t-start)/scale)
+  return visible[0]===0&&visible.every((t,i)=>!i||t>visible[i-1])?visible:[]
+ }
+ return []
+}
+function frameIndex(times,t,fps){
+ if(!times.length)return Math.floor(t*fps+.0001)
+ let lo=0,hi=times.length
+ while(lo<hi){
+  const m=(lo+hi)>>1
+  if(times[m]<=t+.000001)lo=m+1
+  else hi=m
+ }
+ return Math.max(0,lo-1)
+}
+if(typeof module!=='undefined')module.exports={frameTimes,frameIndex}
+let layer='clean',times=[],fileSerial=0,marks=new Map(),undoStack=[],frameNotes=new Map()
+const fileFPS=()=>Math.max(1,Math.min(240,Number(val('fileRate'))||30))
+const nFrame=t=>frameIndex(times,t,fileFPS())
+const frameStart=i=>times[i]??i/fileFPS()
+const timeKey=t=>Math.round(frameStart(nFrame(t))*1e6)
+const frameKey=()=>timeKey(v.currentTime)
+const lastFrame=()=>times.length?times.length-1:Math.max(0,Math.ceil(v.duration*fileFPS())-1)
+const seconds=i=>frameStart(i)+.25*(Math.min(v.duration,frameStart(i+1))-frameStart(i))
+function moveFrame(delta){
+ if(!v.videoWidth||busy||scanning||v.seeking||!Number.isFinite(v.duration))return
+ const i=Math.min(lastFrame(),Math.max(0,nFrame(v.currentTime)+delta))
+ jump(seconds(i))
+}
+async function loadTimeline(file){
+ const id=++fileSerial
+ times=[];baseline=null;marks.clear();frameNotes.clear();undoStack=[]
+ $('fallbackRate').hidden=false;$('fileRate').value=30;$('fileRate').disabled=false
+ $('editor').open=false;$('frameNote').value=''
+ chooseLayer('clean')
+ const table=await frameTimes(file)
+ if(id!==fileSerial||!table.length)return
+ if(v.readyState<1)await new Promise(resolve=>v.addEventListener('loadedmetadata',resolve,{once:true}))
+ if(id!==fileSerial||table.at(-1)>=v.duration||v.duration-table.at(-1)>.25)return
+ times=table;$('fallbackRate').hidden=true;draw()
+}
+let baseline=null
+function comparisonText(key,values){
+ if(baseline==null)return ''
+ const index=nFrame(baseline/1e6)
+ if(key===baseline)return 'Elige otro cuadro del mismo gesto para ver el cambio.'
+ const previous=sourceData(seconds(index)).values
+ const changes=[]
+ for(const [field,label] of [['trunk','Tronco'],['shaft','Pala'],['top','Codo superior'],['bottom','Codo inferior'],['hipAngle','Cadera'],['leg','Rodilla']]){
+  if(values[field]==null||previous[field]==null)continue
+  const d=values[field]-previous[field]
+  changes.push(label+' '+(d>0?'+':'')+d+'°')
+ }
+ return changes.length?'Desde el cuadro '+(index+1)+' · '+changes.join(' · '):'Marca los mismos puntos en ambos cuadros para comparar.'
+}
+function updateLock(){
+ $('fileRate').disabled=!!(marks.size||frameNotes.size||baseline!=null)
+}
+$('compareA').onclick=()=>{
+ if(v.seeking)return
+ v.pause()
+ baseline=baseline==null?frameKey():null
+ updateLock();draw()
+}
+$('jumpA').onclick=()=>{if(baseline!=null)jump(seconds(nFrame(baseline/1e6)))}
+function rawPoints(m){
+ if(m?.points)return m.points
+ const i=frameOf(m)
+ if(timeKey((i+.25)/sampleRate())!==timeKey(m.t))return {}
+ const p=bodyPoints(analysis?.poses?.[i])
+ const eye=analysis?.eyeMarks?.[i]
+ if(eye)p.head=eye
+ return p
+}
+function sourceData(t){
+ const key=timeKey(t)
+ const moment=moments.find(m=>m&&timeKey(m.t)===key)
+ const fps=sampleRate(),index=Math.round(t*fps-.25)
+ const aligned=index>=0&&timeKey((index+.25)/fps)===key
+ const sample=aligned?index:-1
+ const initial=moment?rawPoints(moment):sample>=0?rawPoints({t:(sample+.25)/fps}):{}
+ const p={...initial,...marks.get(key)}
+ const detected=analysis?.lines?.[sample]
+ let axis=null
+ if(p.high&&p.low)axis=[p.high,p.low]
+ else if(detected)axis=[detected.a,detected.b].map(q=>q.map(n=>n*c.width/analysis.width))
+ const values=bodyAngles(p,direction())
+ if(values.shaft==null&&detected)values.shaft=Math.round(Math.abs(detected.angle))
+ const origin=marks.has(key)?'Con ajustes manuales':moment?.marked?'Marcas de referencia':
+  axis||Object.values(p).some(Boolean)?'Estimación automática':'Sin medición automática'
+ return {p,axis,values,origin,phase:moment?steps[moments.indexOf(moment)]:analysis?.phases?.[sample]||''}
+}
+function putMark(key,name,point){
+ const prev=marks.get(key)
+ undoStack.push({key,prev})
+ marks.set(key,{...prev,[name]:point})
+ $('fileRate').disabled=true
+ draw();renderBody()
+}
+function editPlayer(e){
+ if(v.seeking||busy||scanning)return
+ if(!v.paused){v.pause();return}
+ const box=c.getBoundingClientRect()
+ const p=[(e.clientX-box.left)*c.width/box.width,(e.clientY-box.top)*c.height/box.height]
+ putMark(frameKey(),val('landmark'),p)
+}
+function playerIssue(){
+ const boat=val('kind')
+ if($('issue').dataset.boat!==boat){
+  $('issue').dataset.boat=boat
+  $('issue').replaceChildren(...practiceTopics[boat].map(([name],i)=>new Option(name,i)))
+ }
+ const [,phase,,question,note,exercise,check]=practiceTopics[boat][Number(val('issue'))]
+ const a=new DOMParser().parseFromString(cues[boat][phase],'text/html').querySelector('a')
+ $('method').innerHTML=boat==='K1'?
+  'Los máximos de codo de un <a href="https://eurjhm.com/index.php/eurjhm/article/download/258/475" target="_blank" rel="noopener">estudio 3D de kayak</a> no son límites de error para este plano lateral.':
+  'Compara paladas a ritmo similar. <a href="https://doi.org/10.2478/v10078-011-0036-7" target="_blank" rel="noopener">Canoa y cadencia · estudio de caso</a>.'
+ $('issueQuestion').textContent=question;$('issueTip').textContent=note
+ $('issueLink').href=a.href;$('issueLink').textContent='Ver referencia técnica · '+phase
+ $('issueTest').textContent=exercise+' '+check
+}
+function chooseLayer(name){
+ layer=name
+ for(const el of $('views').children)el.setAttribute('aria-pressed',el.dataset.view===layer)
+ $('layers').hidden=layer==='clean'
+ $('pathOptions').hidden=layer!=='path'
+ $('coaching').hidden=layer!=='guide'
+ if(layer==='clean')$('editor').open=false
+ playerIssue()
+ if(layer==='guide'&&moments.length===3&&!manual)selectMoment(practiceTopics[val('kind')][Number(val('issue'))||0][2])
+ draw()
+}
+function drawPlayer(){
+ if(v.seeking||!Number.isFinite(v.duration))return
+ const frame=Math.min(lastFrame(),nFrame(v.currentTime))
+ $('frameNumber').textContent=(times.length?'Cuadro ':'≈ ')+(frame+1)+' / '+(lastFrame()+1)+' · '+v.currentTime.toFixed(3)+' s'
+ if(layer==='clean')return
+ const key=frameKey(),{p,axis,values:r,origin,phase}=sourceData(v.currentTime)
+ const unit=Math.max(c.width,c.height)/800
+ const mint='#5effd7',yellow='#fff27b',pink='#ff95be',white='#ffffff'
+ ctx.save();ctx.lineCap='round';ctx.shadowColor='#051419';ctx.shadowBlur=3*unit
+ function line(a,b,color,dash=false){
+  if(!a||!b)return
+  ctx.strokeStyle=color;ctx.lineWidth=(dash?1.6:3)*unit;ctx.setLineDash(dash?[5*unit,5*unit]:[])
+  ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()
+ }
+ function dot(q,color,radius=4){
+  if(!q)return
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(...q,radius*unit,0,Math.PI*2);ctx.fill()
+ }
+ if(layer!=='path'){
+  if(p.hip)line(p.hip,[p.hip[0],p.shoulder?.[1]??0],mint,true)
+  if(p.head)line([0,p.head[1]],[c.width,p.head[1]],pink,true)
+  for(const [a,b,color] of [['hip','shoulder',mint],['hip','knee',mint],['knee','ankle',mint],['upper','push',pink],['push','high',pink],['lower','pull',white],['pull','low',white]])line(p[a],p[b],color)
+ }
+ if(axis){line(...axis,yellow);line(axis[0],[axis[0][0],axis[1][1]],white,true)}
+ if(p.low)line(p.low,p.tip||p.water,yellow,true)
+ if(layer==='path'){
+  const mode=val('pathPoint'),auto=mode==='center',points=[]
+  if(auto&&analysis){
+   const i=Math.floor(v.currentTime*analysis.fps)
+   const sweep=analysis.sweeps.find(s=>s.start<=i&&s.end>=i)
+   if(sweep)for(let j=sweep.start;j<=sweep.end;j++){
+    const seg=analysis.lines[j]
+    if(seg)points.push([j,seg.a.map((a,k)=>(a+seg.b[k])*.5*c.width/analysis.width)])
+   }
+  }else if(!auto){
+   for(const [k,obj] of marks)if(obj[mode]&&Math.abs(k-key)<=750000)points.push([nFrame(k/1e6),obj[mode]])
+   points.sort((a,b)=>a[0]-b[0])
+  }
+  const now=auto?Math.floor(v.currentTime*sampleRate()):frame
+  points.forEach(([i,q],j)=>{
+   const color=i===now?white:i<now?mint:yellow
+   if(j&&i===points[j-1][0]+1)line(points[j-1][1],q,color)
+   dot(q,color,i===now?6:3)
+  })
+  $('pathExplain').textContent=auto?(points.length?'Centro del tramo visible en esta palada. No indica la punta sumergida.':'Sin barrido detectado aquí. Analiza la palada o marca la punta a mano.'):'Marca el mismo punto en cuadros sucesivos. Se muestran 0,75 s antes y después.'
+  $('pathExplain').textContent+=' Verde antes, amarillo después. El movimiento de cámara afecta al trazo.'
+ }
+ for(const [name,q] of Object.entries(p))if(q&&(layer!=='path'||['tip','water','high','low'].includes(name)||$('editor').open))dot(q,name==='tip'||name==='water'?yellow:white)
+ if($('editor').open)dot(p[val('landmark')],pink,7)
+ const badges=[['Tronco',r.trunk,mint],['Pala',r.shaft,yellow]].filter(([,n])=>n!=null)
+ const font=Math.round(c.width/29)
+ ctx.font='bold '+font+'px system-ui'
+ badges.forEach(([label,n,color],i)=>{
+  const text=label+' '+n+'°',w=ctx.measureText(text).width+font
+  const x=i?c.width-w-font*.35:font*.35
+  ctx.fillStyle='#061824e0';ctx.fillRect(x,font*.35,w,font*1.65)
+  ctx.fillStyle=color;ctx.fillText(text,x+font*.5,font*1.55)
+ })
+ ctx.restore()
+ $('measures').replaceChildren()
+ for(const [label,n] of [['Tronco',r.trunk],['Pala',r.shaft],['Codo superior',r.top],['Codo inferior',r.bottom],['Cadera',r.hipAngle],['Rodilla',r.leg]]){
+  if(n==null)continue
+  const el=document.createElement('span');el.textContent=label+' '+n+'°';$('measures').append(el)
+ }
+ $('provenance').textContent=[phase,origin,'Tronco y pala desde la vertical · Codo recto 180°'].filter(Boolean).join(' · ')
+ if(document.activeElement!==$('frameNote'))$('frameNote').value=frameNotes.get(key)||''
+ $('undoMark').disabled=!undoStack.length
+ $('compareA').textContent=baseline==null?'Fijar cuadro para comparar':'Quitar cuadro fijo'
+ $('jumpA').hidden=$('deltaHelp').hidden=baseline==null
+ $('delta').textContent=comparisonText(key,r)
+}
+function downloadReview(blob,name){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+$('saveShot').onclick=()=>{
+ if(v.seeking)return
+ v.pause();draw()
+ const out=document.createElement('canvas'),g=out.getContext('2d')
+ out.width=1080;const h=Math.round(out.width*c.height/c.width)
+ const text=[$('delta').textContent,layer==='guide'?$('issueQuestion').textContent:'',frameNotes.get(frameKey())].filter(Boolean).join('\n')
+ g.font='26px system-ui'
+ const lines=['']
+ for(const ch of text){
+  if(ch==='\n'||g.measureText(lines.at(-1)+ch).width>1000)lines.push('')
+  if(ch!=='\n')lines[lines.length-1]+=ch
+ }
+ out.height=h+145+lines.length*36
+ g.fillStyle='#071822';g.fillRect(0,0,out.width,out.height);g.drawImage(c,0,0,out.width,h)
+ g.fillStyle='#73efd1';g.font='bold 26px system-ui'
+ g.fillText('APEX Vision · '+val('kind')+' · '+$('frameNumber').textContent,26,h+36)
+ g.fillStyle='white';g.font='26px system-ui'
+ g.fillText([...$('measures').children].map(e=>e.textContent).join('   '),26,h+76,1024)
+ g.fillText($('provenance').textContent,26,h+113,1024)
+ lines.forEach((s,i)=>g.fillText(s,26,h+153+i*36))
+ out.toBlob(blob=>downloadReview(blob,'APEX-cuadro-'+(nFrame(v.currentTime)+1)+'.png'))
+}
+$('saveMeasurements').onclick=()=>{
+ if(v.seeking)return
+ v.pause()
+ const keys=[...new Set([...marks.keys(),...frameNotes.keys(),...(baseline==null?[]:[baseline]),frameKey()])].sort((a,b)=>a-b)
+ const fields=['trunk','shaft','top','bottom','hipAngle','leg']
+ const labels=Object.keys(jointNames)
+ const data=[['modalidad','cuadro','fijo','tiempo_s','fase','origen','tronco_deg','pala_deg','codo_superior_deg','codo_inferior_deg','cadera_deg','rodilla_deg','ancho_px','alto_px',...labels.flatMap(q=>[q+'_x',q+'_y']),'nota']]
+ for(const key of keys){
+  const t=key/1e6,i=nFrame(t),{p,values,phase,origin}=sourceData(seconds(i))
+  const note=(frameNotes.get(key)||'').replace(/^([\s]*[=+@-])/,"'$1")
+  data.push([val('kind'),i+1,key===baseline?'sí':'',t,phase,origin,...fields.map(f=>values[f]),c.width,c.height,...labels.flatMap(q=>p[q]||['','']),note])
+ }
+ const csv=data.map(row=>row.map(q=>'"'+String(q??'').replaceAll('"','""')+'"').join(',')).join('\r\n')
+ downloadReview(new Blob(['\uFEFF',csv],{type:'text/csv'}),'APEX-revision.csv')
+}
+$('frameNote').onfocus=()=>v.pause()
+$('frameNote').oninput=()=>{
+ if(val('frameNote'))frameNotes.set(frameKey(),val('frameNote'))
+ else frameNotes.delete(frameKey())
+ updateLock()
+}
+$('landmark').replaceChildren(...Object.entries(jointNames).map(([k,label])=>new Option(label,k)))
+$('landmark').value='shoulder'
+$('frameBack').onclick=()=>moveFrame(-1)
+$('frameNext').onclick=()=>moveFrame(1)
+$('fileRate').onchange=()=>{$('fileRate').value=fileFPS();draw()}
+$('editor').ontoggle=()=>{
+ if($('editor').open)v.pause()
+ c.classList.toggle('editing',$('editor').open)
+ draw()
+}
+$('landmark').onchange=draw
+$('pathPoint').onchange=()=>{
+ if(val('pathPoint')!=='center'){
+  $('editor').open=true;$('landmark').value=val('pathPoint');v.pause()
+ }
+ draw()
+}
+$('issue').onchange=()=>{
+ playerIssue()
+ if(moments.length===3&&!manual)selectMoment(practiceTopics[val('kind')][Number(val('issue'))][2])
+}
+$('kind').addEventListener('change',playerIssue)
+$('heading').addEventListener('change',draw)
+$('removeMark').onclick=()=>{if(!v.seeking){v.pause();putMark(frameKey(),val('landmark'),null)}}
+$('undoMark').onclick=()=>{
+ const item=undoStack.pop()
+ if(!item)return
+ if(item.prev)marks.set(item.key,item.prev)
+ else marks.delete(item.key)
+ updateLock()
+ jump(seconds(nFrame(item.key/1e6)))
+}
+for(const btn of $('views').children)btn.onclick=()=>chooseLayer(btn.dataset.view)
+document.addEventListener('keydown',e=>{
+ if(!simple()||!v.videoWidth||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,select,[contenteditable]'))return
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();moveFrame(e.key==='ArrowRight'?1:-1)}
+})
 layout()
 
 coach();update();render()

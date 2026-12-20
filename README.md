@@ -1,9 +1,19 @@
-# APEX Vision 0.9
+# APEX Vision 1.0
 
-## Probar la aplicación
-Para probarla en un computador, descarga [la prueba en ZIP](https://github.com/chechocanoa-ux/apex-vision/archive/refs/tags/prueba-0.9.zip), descomprímela y abre **APEX-Vision.html** en Chrome. No necesitas cuenta de GitHub, instalar programas ni subir tus grabaciones al repositorio. Si el navegador de una empresa o centro educativo bloquea archivos HTML locales, usa la versión alojada una vez que esté disponible.
+[**Abrir la aplicación en GitHub Pages**](https://chechocanoa-ux.github.io/apex-vision/)
 
-Prueba primero con un MP4 H.264 lateral de 5 a 10 segundos a velocidad normal. El análisis funciona localmente y necesita conexión para descargar el detector. Los archivos seleccionados no se incluyen al compartir el enlace. Evita publicar videos personales en incidencias de GitHub.
+Prueba un MP4 H.264 lateral de 5 a 10 segundos a velocidad normal. El video se procesa en tu dispositivo. El análisis automático necesita conexión para cargar el detector. No subas videos personales al repositorio. Para usar la interfaz descargada, abre index.html desde una copia local del proyecto.
+
+## Reproductor
+1. Elige la modalidad y el sentido de avance. Pulsa **Analizar mi palada** para obtener estimaciones o marca puntos a mano. El modo **Video** deja la imagen limpia.
+2. En **Ángulos**, pausa y pulsa **−1** o **+1**. También funcionan las flechas del teclado. Abre **Marcar o corregir puntos**, elige una articulación y toca la imagen. Para el tronco marca hombro y cadera. Para el codo marca la mano, el codo y el hombro del mismo brazo. Para la pala marca ambas manos. Repite el toque para corregir, quita un punto o deshaz la última edición.
+3. **Fijar cuadro para comparar** conserva un instante mientras avanzas al siguiente. Se muestra el valor actual menos el fijo. Un descenso del ángulo del codo equivale a más flexión en la proyección lateral. Para estudiar un posible tirón anticipado, compara primer contacto e inmersión completa de la misma hoja.
+4. En **Pala** se dibuja el centro del tramo de pértiga que el detector encontró en el barrido. Ese punto puede cambiar a lo largo de la pértiga. Para la punta real o el contacto, selecciona el modo manual y marca una vez por cuadro visible. Se muestran los puntos cercanos en el tiempo y solo se unen cuadros consecutivos. Los recorridos están en coordenadas de imagen, afectados por la cámara. La trayectoria relativa de la muñeca sigue disponible en **Ver qué se repite**.
+5. **Errores** muestra una pregunta, una referencia técnica, el contexto del estudio y una práctica. Son hipótesis para revisar. Los estudios de caso y las mediciones 3D no fijan ángulos ideales para una toma lateral.
+6. En **Guardar para el deportista**, anota una consigna por cuadro. La imagen PNG guarda la vista actual, los valores, la diferencia y la nota. El CSV incluye el cuadro actual, el fijo y los editados o anotados, con coordenadas en píxeles del video y tiempo en segundos. Exporta antes de cambiar de archivo o cerrar. Las ediciones se comparten con el panel de ángulos. No reentrenan el detector ni recalculan los patrones automáticos.
+
+### Precisión del avance
+Para MP4 y MOV compatibles se leen tiempos de presentación de la pista de video (stts, ctts y edición simple). No se carga el video entero en memoria para leerlos. Si no se puede interpretar la tabla, el reproductor muestra ≈ y permite ajustar los fps antes de marcar. El navegador determina la imagen que se decodifica al buscar un instante. El modo sencillo sigue estimando pose y pértiga a 30 muestras por segundo. Puede haber cuadros sin lectura. El reproductor numera desde 1 y el CSV del detector de pala desde 0.
 
 ## Biblioteca y comparación
 Desde la vista sencilla, incluso sin video, abre **Biblioteca de técnica**, elige C1 o K1 y selecciona la fase. Consulta el video didáctico en el instante enlazado, el contexto de competición y un ejercicio. La selección reúne la guía y los registros bibliográficos de este repositorio. Los valores de un estudio o una transcripción no son umbrales automáticos de error.
@@ -100,6 +110,7 @@ node test_feedback.js
 node test_geometry.js
 node test_practice.js
 node test_patterns.js
+node test_frames.js
 ```
 El navegador usa MediaPipe por imagen. La línea de comandos usa las muñecas en C1 y los hombros en K1 de pose.py con seguimiento temporal. Los resultados pueden diferir. El código de paddle.js está incluido también en index.html para abrirlo sin servidor. Las pruebas verifican que ambos coincidan.
 
