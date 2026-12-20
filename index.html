@@ -2,7 +2,82 @@
 <style>
 *{box-sizing:border-box}body{background:#091824;color:#e3eff9;font:16px/1.5 system-ui;margin:auto;padding:3vw;max-width:1240px}h1{letter-spacing:-1px;margin:0}b,a,output{color:#54e7ce}small{color:#aec1d0}main{display:grid;grid-template-columns:1.85fr 1fr;gap:18px;margin:22px 0}section,details{padding:18px;background:#112938;border-radius:16px}button,select,label{background:#23475a;color:white;border:0;padding:10px;border-radius:7px;margin:3px;cursor:pointer;font:inherit}label,button.primary{background:#c3f369;color:#092431;font-weight:bold;display:inline-block}canvas{width:100%;display:block;touch-action:none;cursor:crosshair;border-radius:8px}input[type=range]{width:100%;accent-color:#54e7ce}input[type=number]{width:65px;padding:6px}h2{margin:4px 0;font-size:19px}output{display:block;font-size:21px;margin:14px 0}summary{cursor:pointer}li{margin-bottom:15px}#log{max-height:240px;overflow:auto} @media(max-width:820px){main{display:block}section{margin-bottom:10px}}@media print{button,label,input,video,details{display:none}#log{max-height:none}}
 </style>
-<h1>APEX <b>Vision</b></h1><small>LABORATORIO DE PALADA  /  0.3  ·  Pose automática y revisión 2D</small>
+<style>
+[hidden]{display:none!important}
+body{padding:18px 4vw;background:#071822}
+header{display:flex;align-items:center;justify-content:space-between;margin:0 auto 20px;max-width:1050px}
+header h1{font-size:22px;letter-spacing:-.8px}
+header button{background:transparent;color:#bad3de;border:1px solid #36505a;font-size:14px}
+body.simple>:is(main,details,p,small){display:none}
+body:not(.simple) #easy{display:none}
+#easy{max-width:970px;margin:auto}
+#easy h2{letter-spacing:-.035em;font-size:clamp(25px,4vw,40px);line-height:1.09}
+#easy p{color:#c2d7df;margin:10px 0}
+#easy button,header button{min-height:44px}
+#easy button:focus-visible,header button:focus-visible{outline:3px solid #c2ff6c}
+#easy .primary{background:#bffc78;color:#082322;padding-inline:20px}
+#empty{margin:6vh auto;max-width:600px;padding:clamp(22px,5vw,54px);background:linear-gradient(145deg,#103940,#102839);border-radius:24px}
+#empty svg{width:100%;max-height:180px;display:block;margin:12px 0 28px}
+#easy .kicker{font:bold 12px system-ui;color:#69e4d4;letter-spacing:.13em;text-transform:uppercase}
+#easy small{display:block;font-size:14px;line-height:1.45}
+#review{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;align-items:center}
+#movie canvas{max-height:55vh;max-width:100%;height:auto;width:auto;margin:auto;cursor:pointer;touch-action:pan-y}
+#movie{background:#04101b;border-radius:18px;overflow:hidden}
+#transport{display:flex;align-items:center;gap:6px;padding:6px}
+#transport input{min-width:35px;flex:1;margin:0}
+#transport button{font-size:14px;white-space:nowrap}
+#easy select{max-width:100%;margin:5px 0 12px;width:100%;height:46px}
+#easy label{background:none;color:#deedf1;padding:0;margin:0;display:block}
+#easy #tips{border-left:3px solid #65ddc8;padding:0 12px;margin:15px 0}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:16px 0}
+#cards button{border:2px solid transparent;margin:0;padding:3px 3px 7px;font-size:14px;overflow:hidden;background:#122e3c;color:#e1f3f7}
+#cards button[aria-pressed=true]{border-color:#bffc78;color:#bffc78}
+#cards img{width:100%;aspect-ratio:1.45;object-fit:contain;display:block;border-radius:5px;margin-bottom:6px;background:#081923}
+#easy .quiet{color:#bdd6df;background:none;text-decoration:underline;padding:5px;margin:0}
+#easy progress{accent-color:#bffc78;width:100%}
+@media(max-width:780px){#review{display:block}#movie{margin-bottom:16px}#movie canvas{max-height:40vh}header{margin-bottom:12px}#cards{margin:12px 0}body{padding:12px}#easy h2{font-size:26px}}
+</style>
+<body class="simple">
+<header><h1>APEX <b>Vision</b></h1><button id="switchView">Modo entrenador</button></header>
+<div id="easy">
+<div id="empty">
+<svg viewBox="0 0 400 140" fill="none" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+<path d="M15 115Q180 123 385 109M62 134h79m120-5h61" stroke="#4ec1ba" stroke-width="2"/>
+<path d="M26 92Q202 106 376 89L332 108H68Z" fill="#ceeee8"/>
+<path d="M227 96l-20-42-32-14-48 3m80 14-18 20-44 2m82 17-41-9-10 12" stroke="#55e7d6" stroke-width="8"/>
+<circle cx="191" cy="35" r="12" fill="#55e7d6"/>
+<path d="M126 41l31 56m0 0 9 15" stroke="#c6ff77" stroke-width="5"/><path d="M157 97l9 15" stroke="#c6ff77" stroke-width="12"/>
+</svg>
+<h2>Descubre cómo remas</h2>
+<p>Elige un video corto, grabado de lado, donde se vean tus manos y la pala completa.</p>
+<button class="primary choose">Elegir video</button>
+<small>El video se queda en tu dispositivo. Necesitas conexión para cargar el detector.</small>
+</div>
+<div id="review" hidden>
+<div><div id="movie"><div id="stage"></div><div id="transport"><button id="watch">Reproducir</button><button id="slow">Cámara lenta</button></div></div></div>
+<div>
+<div id="setup">
+<div class="kicker">Tu grabación</div><h2>¿Cómo remas?</h2>
+<label for="kind">Embarcación</label>
+<select id="kind"><option value="C1">Canoa · una hoja</option><option value="K1">Kayak · dos hojas</option></select>
+<div id="orientation"><label for="heading">¿Hacia dónde apunta la punta del bote?</label>
+<select id="heading"><option value="1">← Hacia la izquierda</option><option value="-1">Hacia la derecha →</option></select></div>
+<p id="how">Buscaremos tres momentos para revisar una palada.</p>
+<button id="begin" class="primary">Analizar mi palada</button>
+<button class="quiet" id="byHand">Elegir los momentos a mano</button>
+</div>
+<div id="waiting" hidden><h2>Buscando tu palada…</h2><progress id="bar"></progress><small id="waitText">Preparando el detector. Puede tardar un poco.</small><button id="stop" hidden>Detener</button></div>
+<div id="outcome" hidden>
+<div class="kicker" id="kindText"></div>
+<h2 id="titleStep"></h2>
+<div id="tips" aria-live="polite"></div>
+<div id="cards"></div>
+<button id="advance" class="primary">Siguiente</button>
+<small id="caveat"></small>
+<button class="quiet" id="restart">Volver a elegir</button>
+</div>
+<button class="quiet choose">Cambiar video</button>
+</div></div></div>
 <main><section><label>Abrir video local<input id=file hidden type=file accept="video/*"></label> <span id=nameTag>MP4 recomendado</span>
 <video id=v hidden playsinline muted preload=auto ></video><canvas id=c></canvas>
 <div><button id="autoPose">Detectar pose</button><button id="hidePose">Ocultar pose</button></div>
@@ -27,7 +102,7 @@
 <p id="progressP" aria-live="polite"></p><div id="eventsP"></div>
 <b id="angleP"></b><br><small>Ángulo desde la vertical de pantalla. Positivo hacia popa. «—» indica que falta una lectura fiable. Toca una vertical para revisarla.</small>
 </details>
-<div id=demo></div></section>
+<div hidden id=demo></div></section>
 <section><h2>Medición en pantalla</h2>
 <select id=boat><option>C1</option><option>K1</option></select><select id=side><option>Izquierda</option><option>Derecha</option></select>
 <p><small>Selecciona el lado de paleo. En K1 registra cada lado por separado.</small></p>
@@ -56,7 +131,7 @@ function paint(){
    }))
   }catch(err){active=false;$('metrics').textContent='Fallo de detección';return}
  }
- if(!visible)return
+ if(simple()||!visible)return
  const arms=active?joints:reference[Math.min(reference.length-1,Math.floor(30*v.currentTime+.001))]
  const labels=[]
  ctx.save()
@@ -216,9 +291,9 @@ function segment(lines,fps,direction=1){
  return {phases,sweeps}
 }
 if(typeof module!=='undefined') module.exports.segment=segment
-let analysis=null, scanning=false
+let previews=[],analysis=null, scanning=false
 function clearPaddle(){
- analysis=null
+ moments=[];analysis=null
  $('downloadP').disabled=true
  for(const id of ['angleP','eventsP','progressP'])$(id).textContent=''
 }
@@ -257,7 +332,8 @@ function goFrame(t){
 }
 $('scan').onclick=async()=>{
  if(scanning){scanning=false;return}
- const fps=+val('fps'),dir=+val('bow')
+ previews=[];moments=[]
+ const fps=simple()?30:+val('fps'),dir=+val('bow')
  if(!v.videoWidth||!Number.isFinite(v.duration)||fps<1||fps>240||!Number.isFinite(fps))return alert('Carga un clip y revisa sus FPS.')
  if(val('boat')!=='C1'||loading)return
  if(notes.length&&!confirm('Se limpiarán las marcas del cuadro actual. ¿Continuar?'))return
@@ -277,6 +353,9 @@ $('scan').onclick=async()=>{
    const arms=reference.length?reference[Math.min(reference.length-1,Math.floor(v.currentTime*30))]:joints
    const wrist=k=>arms[k]?.[0]?.map(x=>x*width/c.width)
    g.drawImage(v,0,0,width,tmp.height)
+   previews.push(thumbnail())
+   $('bar').max=count;$('bar').value=i+1;$('stop').hidden=false
+   $('waitText').textContent='Revisando el movimiento de la pala. Mantén esta ventana abierta.'
    const pixels=g.getImageData(0,0,width,tmp.height).data
    for(let j=0;j<gray.length;j++)gray[j]=(pixels[4*j]*77+pixels[4*j+1]*150+pixels[4*j+2]*29)>>8
    lines.push(shaft(gray,width,tmp.height,wrist(0),wrist(1)))
@@ -305,11 +384,17 @@ for(const el of ['fps','bow','boat'])$(el).addEventListener('change',()=>{
 })
 function draw(){
  if(!v.videoWidth)return
- ctx.drawImage(v,0,0);paint();showPaddle();$('seek').value=v.currentTime;$('time').textContent=v.currentTime.toFixed(3)+' s'
+ if(simple()&&!busy&&!manual&&moments.length===3&&!v.seeking){
+  const t=v.currentTime
+  if(repeatEnd!==null&&t>=repeatEnd){repeatEnd=null;v.pause()}
+  const current=t<moments[0].t-.06||t>moments[2].t+.26?-1:t<moments[1].t-.01?0:t<moments[2].t-.01?1:2
+  if(current!==step){step=current;explain()}
+ }
+ ctx.drawImage(v,0,0);if(!simple()||scanning)paint();showPaddle();$('seek').value=v.currentTime;$('time').textContent=v.currentTime.toFixed(3)+' s'
  ctx.strokeStyle='#bef94b';ctx.fillStyle='#ff9036';ctx.lineWidth=c.width/230
  ctx.beginPath();pts.forEach(([x,y])=>ctx.lineTo(x,y));ctx.stroke()
  for(let [x,y] of pts){ctx.beginPath();ctx.arc(x,y,c.width/110,0,7);ctx.fill()}
- markers()
+ if(!simple())markers()
 }
 function calc(p,m){
  let [a,b,d]=p
@@ -325,7 +410,7 @@ function update(){
  answer=calc(pts,m);$('result').textContent=answer===null?'—':answer.toFixed(1)+'°';draw()
 }
 function reset(){pts=[];update()}
-c.onclick=e=>{if(scanning)return;v.pause();let r=c.getBoundingClientRect()
+c.onclick=e=>{if(simple()){if(!busy)$('watch').click();return}if(scanning)return;v.pause();let r=c.getBoundingClientRect()
  if(pinning){
   const msg=val('obs').trim()
   if(msg){notes.push([(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height,msg]);$('obs').value=''}
@@ -333,11 +418,11 @@ c.onclick=e=>{if(scanning)return;v.pause();let r=c.getBoundingClientRect()
  }
  let m=$('mode').selectedIndex;if(m===3)return;if(pts.length>=(m?3:2))pts=[];pts.push([(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]);update()}
 v.onloadeddata=()=>{c.width=v.videoWidth;c.height=v.videoHeight;$('seek').max=v.duration;reset()}
-v.onerror=()=>alert('Formato incompatible. Prueba MP4 H.264.')
+v.onerror=()=>{screen('setup');alert('No se pudo abrir este video. Prueba con una copia en MP4.')}
 function tick(){draw();if(!v.paused)requestAnimationFrame(tick)}
 v.onplay=()=>{resetPins();reset();tick()};v.onseeked=()=>{resetPins();reset()};v.onpause=draw
 $('play').onclick=()=>v.paused?v.play():v.pause()
-function jump(t){v.pause();reset();v.currentTime=Math.max(0,Math.min(v.duration,t))}
+function jump(t){repeatEnd=null;v.pause();reset();v.currentTime=Math.max(0,Math.min(v.duration,t))}
 $('seek').oninput=e=>jump(+e.target.value)
 for(let [k,n] of [['prev',-1],['next',1]])$(k).onclick=()=>jump(v.currentTime+n/(+val('fps')||30))
 $('rate').onchange=()=>v.playbackRate=+val('rate')
@@ -354,12 +439,136 @@ if(rows.some(r=>r.slice(0,5).join()==row.slice(0,5).join()))return alert('Regist
 rows.push(row);render()}
 $('undo').onclick=()=>{rows.pop();render()}
 $('exportB').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([['tiempo_s,bote,lado,fase,medida,grados,ancho,alto,x1,y1,x2,y2,x3,y3',...rows.map(r=>r.concat(Array(14-r.length).fill('')).join(','))].join('\n')]));a.download='APEX.csv';a.click()}
-$('file').onchange=e=>{let f=e.target.files[0];if(!f||rows.length&&!confirm('¿Descargaste el CSV? Al cambiar se vaciará el registro.'))return;clearPaddle();resetPins();reference=[];joints=[];last=-1;active=false;rows=[];render();$('demo').innerHTML='';$('nameTag').textContent=f.name;if(url)URL.revokeObjectURL(url);v.src=url=URL.createObjectURL(f);$('rate').value='1'}
+$('file').onchange=e=>{let f=e.target.files[0];if(!f||rows.length&&!confirm('¿Descargaste el CSV? Al cambiar se vaciará el registro.'))return;moments=[];previews=[];clearPaddle();resetPins();reference=[];joints=[];last=-1;active=false;rows=[];render();$('demo').innerHTML='';$('nameTag').textContent=f.name;if(url)URL.revokeObjectURL(url);v.src=url=URL.createObjectURL(f);e.target.value='';v.playbackRate=1;$('rate').value='1'}
 const cues={"C1": {"Posición base": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=38s\">C1 · 00:38</a> · Comprueba la alineación inicial de rodilla de apoyo, cadera y cabeza. La rodilla apoyada identifica el lado de paleo. Si el casco la tapa, deja la alineación sin evaluar.", "Entrada": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=111s\">C1 · 01:51</a> · Marca el primer contacto. Observa cómo se coordinan el alcance y la flexión de cadera. La fuente cita 40–45° de flexión y 20–30° de rotación. La inclinación del tronco en pantalla es otra variable. La rotación requiere otra vista.", "Inmersión completa": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=145s\">C1 · 02:25</a> · Marca el primer cuadro con toda la hoja sumergida. Compara el tiempo desde el contacto entre paladas. Si hay espuma, anota la incertidumbre.", "Tracción": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=180s\">C1 · 03:00</a> · Sigue la elevación del tronco y el desplazamiento de las caderas respecto a la cubierta. No deduzcas la fuerza ni la aceleración del bote.", "Vertical": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=214s\">C1 · 03:34</a> · Busca la pértiga perpendicular al agua. Comprueba si el brazo inferior sigue extendido cerca del agua y la mano superior queda sobre la cabeza.", "Fin del tirón": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=180s\">C1 · 03:00</a> · Registra el último cuadro antes de la extracción. La transcripción cita 45–50° con la horizontal en 03:00 y 90–100° con el agua en 03:34. Podrían ser instantes o convenciones distintos. No puntuar. Separa la posible corrección en J si es visible.", "Salida": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=294s\">C1 · 04:54</a> · Observa el ascenso de la hoja y la flexión del codo inferior. Una vista frontal ayuda a verificar la salida de canto hacia afuera.", "Hoja fuera": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=332s\">C1 · 05:32</a> · Marca el primer cuadro con la hoja libre. Compara cuánto dura la extracción. Observa cuándo comienza el avance del hombro.", "Recobro": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=368s\">C1 · 06:08</a> · Retorno. Sigue el avance de la mano superior y la extensión del brazo inferior. Si la trayectoria cambia entre ciclos, ensaya un retorno continuo a ritmo cómodo y repite la toma.", "Ataque aéreo": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=404s\">C1 · 06:44</a> · Marca el alcance máximo previo al contacto. Distingue el avance de la mano de la flexión del tronco. La fuente agrupa parte de este gesto con el ataque. No estimes el centro de gravedad en centímetros con esta vista."}, "K1": {"Posición base": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=39s\">K1 · 00:39</a> · Observa la postura sentado. Referencias didácticas de la fuente para tronco adelantado 10–15°, piernas 110–120° y pies 60–70° respecto al eje longitudinal. No evalúes segmentos ocultos.", "Entrada": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=78s\">K1 · 01:18</a> · Primer contacto. Comprueba el brazo de tracción extendido y el puño alineado. La fuente cita 30–45° para la pala sin precisar aquí el eje. No compares con la vertical de pantalla.", "Inmersión completa": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=117s\">K1 · 01:57</a> · Marca la inmersión completa. La fuente cita 65–75° al terminar el ataque (01:18), con eje pendiente de verificar. Observa la mano de empuje cerca de la sien y la pierna flexionada del lado de ataque.", "Tracción": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=151s\">K1 · 02:31</a> · Observa si el codo de tracción se flexiona antes de completar la entrada. Si se repite, prueba a acompañar la inmersión con el brazo largo sin bloquearlo. Compara ambos lados a igual cadencia.", "Vertical": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=191s\">K1 · 03:11</a> · Comprueba la aproximación a la perpendicular del agua y la altura de la mano de empuje respecto a los ojos. Observa la extensión de la pierna del lado activo si es visible.", "Fin del tirón": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=224s\">K1 · 03:44</a> · Localiza el comienzo de la extracción respecto a la cadera. Compara los lados con la misma perspectiva. La posición de la hoja no demuestra el fin de la fuerza.", "Salida": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=224s\">K1 · 03:44</a> · Revisa si la hoja se aleja del casco y sale de canto. Usa una vista frontal para el desplazamiento lateral. Las salpicaduras aisladas no demuestran un fallo.", "Hoja fuera": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=262s\">K1 · 04:22</a> · Marca el primer cuadro sin contacto. Mide hasta la entrada de la hoja contraria para el intervalo aéreo entre paladas.", "Recobro": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=296s\">K1 · 04:56</a> · Subida de la hoja. Observa la pértiga cerca de la horizontal y la mano que asciende hacia la sien. Los dos ángulos rectos descritos en 05:31 son referencias visuales dependientes de la perspectiva.", "Ataque aéreo": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=331s\">K1 · 05:31</a> · Desde el alcance máximo hasta el contacto, sigue la extensión del codo y la muñeca alineada. Selecciona el lado de la hoja que va a entrar. La transcripción termina incompleta."}}
 $('phase').replaceChildren(...Object.keys(cues.C1).map(x=>new Option(x,x)))
 $('phase').value='Vertical'
 function coach(){ $('cue').innerHTML=cues[val('boat')][val('phase')];render() }
 $('phase').onchange=$('boat').onchange=coach
+const steps=['Entrada','Apoyo','Salida']
+const advice={
+ C1:['¿Dónde toca el agua la pala?','¿Qué hacen tus manos al pasar por la vertical?','¿Cómo sacas la pala?'],
+ K1:['¿Dónde entra la hoja?','¿Cómo acompañas el tirón?','¿Dónde sale la hoja?']
+}
+const hints={
+ C1:['Mira la hoja, no solo la mano. Avanza despacio hasta ver el primer contacto con el agua.','Observa la mano superior y el codo de abajo mientras la pala se pone de pie.','Sigue la hoja hasta que quede libre del agua. Fíjate si haces un giro para mantener el rumbo.'],
+ K1:['Elige un lado. Mira qué tan adelante toca la hoja el agua.','Sigue el brazo que tira y observa cuándo empieza a doblarse el codo.','Busca la hoja junto a tu cadera y sigue su recorrido hasta que salga del agua.']
+}
+let moments=[],step=0,manual=false,busy=false,repeatEnd=null
+const simple=()=>document.body.classList.contains('simple')
+const host=c.parentNode, anchor=c.nextSibling, rail=$('seek'), railAnchor=rail.nextSibling
+function layout(){
+ if(simple()){
+  $('stage').append(c);$('transport').insertBefore(rail,$('slow'))
+ }else{
+  host.insertBefore(c,anchor);host.insertBefore(rail,railAnchor)
+ }
+ $('switchView').textContent=simple()?'Modo entrenador':'Vista sencilla'
+}
+function screen(id){
+ for(const name of ['setup','waiting','outcome'])$(name).hidden=name!==id
+ $('empty').hidden=!!v.videoWidth;$('review').hidden=!v.videoWidth
+ $('switchView').disabled=busy
+ document.querySelectorAll('.choose').forEach(el=>el.disabled=busy)
+}
+function instructions(){
+ const canoe=val('kind')==='C1'
+ $('orientation').hidden=!canoe
+ $('how').textContent=canoe?'Buscaremos tres momentos para revisar una palada.':'Elige tres momentos de un mismo lado. En kayak la selección es manual.'
+ $('begin').textContent=canoe?'Analizar mi palada':'Revisar mi palada'
+ $('byHand').hidden=!canoe
+}
+function thumbnail(){
+ const t=document.createElement('canvas')
+ t.width=220;t.height=Math.round(220*c.height/c.width)
+ t.getContext('2d').drawImage(v,0,0,t.width,t.height)
+ return t.toDataURL('image/jpeg',.86)
+}
+function explain(){
+ const boat=val('boat')
+ $('kindText').textContent=(boat==='C1'?'Canoa':'Kayak')+'   /   '+steps[step]
+ $('titleStep').textContent=advice[boat][step]
+ $('tips').textContent=hints[boat][step]
+ $('advance').textContent=manual?'Guardar '+steps[step].toLowerCase():step===2?'Repetir palada':'Siguiente momento →'
+ $('cards').replaceChildren()
+ steps.forEach((label,i)=>{
+  const b=document.createElement('button')
+  b.disabled=!moments[i];b.setAttribute('aria-pressed',String(i===step))
+  if(moments[i]){
+   const img=new Image();img.alt='';img.src=moments[i].thumb;b.append(img)
+  }
+  b.append(label);b.onclick=()=>selectMoment(i);$('cards').append(b)
+ })
+ if(step===-1){
+  $('kindText').textContent=boat==='C1'?'Canoa':'Kayak'
+  $('titleStep').textContent='Video completo'
+  $('tips').textContent='Elige una imagen para volver a la palada que estabas revisando.'
+  $('advance').textContent='Volver a la entrada'
+ }
+ $('caveat').textContent=manual?'Pausa en cada momento y guárdalo. Usa la barra para moverte por el video.':
+ moments[1]?.estimated?'El apoyo está estimado entre imágenes. Comprueba la entrada y la salida en cámara lenta.':
+ 'Los momentos son aproximados. Comprueba el contacto con el agua en cámara lenta.'
+}
+function selectMoment(i){
+ jump(moments[i].t);step=i;explain()
+}
+function chooseManual(){
+ moments=[];manual=true;step=0;v.pause();screen('outcome');explain()
+}
+function finish(){
+ busy=false
+ if(!analysis?.sweeps.length){
+  screen('setup')
+  $('how').textContent='No pudimos separar una palada. Elige los momentos a mano o prueba un clip más cercano y de lado.'
+  return
+ }
+ const {sweeps,fps,lines}=analysis
+ const s=sweeps.find(x=>x.start>0&&x.end<lines.length-1&&lines[x.v])||sweeps.find(x=>x.start>0)||sweeps[0]
+ moments=[Math.round(s.start+(s.v-s.start)*.22),s.v,s.end].map(i=>({t:(i+.1)/fps,thumb:previews[i],estimated:!lines[i]}))
+ manual=false;screen('outcome');selectMoment(0)
+}
+async function start(){
+ $('boat').value=val('kind');$('bow').value=val('heading')
+ $('shaftPanel').hidden=val('boat')!=='C1';coach()
+ if(val('boat')==='K1'){clearPaddle();chooseManual();return}
+ if(v.duration>30&&!confirm('Este video puede tardar varios minutos. Para ir más rápido, usa un fragmento de pocos segundos. ¿Analizarlo completo?'))return
+ busy=true;previews=[];screen('waiting');$('bar').removeAttribute('value');$('stop').hidden=true
+ $('waitText').textContent='Preparando el detector. Puede tardar un poco.'
+ try{await $('scan').onclick()}finally{finish()}
+}
+$('begin').onclick=start
+$('byHand').onclick=()=>{clearPaddle();$('boat').value=val('kind');$('shaftPanel').hidden=val('boat')!=='C1';coach();chooseManual()}
+$('stop').onclick=()=>{scanning=false;$('stop').hidden=true}
+$('restart').onclick=()=>{repeatEnd=null;v.pause();moments=[];instructions();screen('setup')}
+$('kind').onchange=instructions
+$('advance').onclick=()=>{
+ if(v.seeking)return
+ if(manual){
+  v.pause()
+  if(step&&v.currentTime<=moments[step-1].t){$('caveat').textContent='Avanza un poco más allá del momento anterior.';return}
+  moments[step]={t:v.currentTime,thumb:thumbnail()};moments.length=step+1
+  if(step===2){manual=false;selectMoment(0)}else{step++;explain()}
+ }else if(step<2)selectMoment(step+1)
+ else{selectMoment(0);repeatEnd=moments[2].t+.18;v.playbackRate=.5;v.play()}
+}
+$('watch').onclick=()=>{if(!busy){repeatEnd=null;$('play').click()}}
+$('slow').onclick=()=>{if(!busy)v.playbackRate=v.playbackRate===1?.5:1}
+v.addEventListener('ratechange',()=>{$('slow').textContent=v.playbackRate===1?'Cámara lenta':'Velocidad normal';$('rate').value=v.playbackRate})
+v.addEventListener('play',()=>{$('watch').textContent='Pausar'})
+v.addEventListener('pause',()=>{$('watch').textContent='Reproducir'})
+v.addEventListener('loadeddata',()=>{
+ repeatEnd=null;moments=[];screen('setup');instructions()
+ if(analysis&&previews.length)finish()
+})
+$('switchView').onclick=()=>{
+ if(scanning||busy||loading)return
+ repeatEnd=null;v.pause();document.body.classList.toggle('simple');layout()
+ $('kind').value=val('boat');$('heading').value=val('bow')
+ instructions();screen(moments.length&&!manual?'outcome':'setup');reset()
+}
+document.querySelectorAll('.choose').forEach(b=>b.onclick=()=>$('file').click())
+layout()
+
 coach();update();render()
 
 </script></html>

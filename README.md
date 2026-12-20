@@ -1,4 +1,13 @@
-# APEX Vision 0.3
+# APEX Vision 0.3.1
+
+## Revisa una palada
+Abre index.html en Chrome y elige un video corto de lado. Para canoa indica hacia dónde avanza el bote y pulsa **Analizar mi palada**. Toca Entrada, Apoyo o Salida para ver dónde mirar. Desde Salida puedes repetir el movimiento a cámara lenta.
+
+En kayak, o si la pala queda oculta, pausa y guarda cada momento con la barra del video. En kayak sigue una sola hoja durante los tres momentos. Esta vista propone preguntas de observación. No puntúa al deportista.
+
+La vista sencilla de canoa toma 30 muestras por segundo de reproducción. La entrada y la salida son aproximaciones basadas en el barrido de la pala. Para revisar los cuadros originales y ajustar la frecuencia usa **Modo entrenador**.
+
+## Modo entrenador
 Herramienta experimental independiente para un palista en C1 o K1. Abre index.html en Chrome, selecciona un MP4 H.264, ajusta FPS y pulsa Detectar pose. La primera ejecución descarga la biblioteca MediaPipe desde jsDelivr y el modelo de Google. El vídeo se procesa localmente. Cada imagen se estima por separado. Para revisión manual, oculta la pose, selecciona fase, lado de paleo y medida, toca los puntos y pulsa Registrar. El CSV de la interfaz recoge los registros manuales. Descárgalo antes de cerrar.
 
 ## Procesamiento completo
