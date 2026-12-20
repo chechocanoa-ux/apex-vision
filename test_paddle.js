@@ -17,3 +17,22 @@ console.log('OK')
 const gap=[-35,-20,-12,null,null,11,20,30].map(x=>x==null?null:{angle:x})
 assert.equal(segment(gap,30).phases[4],'Vertical interpolada')
 assert.equal(gap[4],null)
+
+const {kayakTracker,kayakSegment,kayakRun}=require('./paddle')
+for(const dir of [1,-1]){
+ const track=kayakTracker(30,dir)
+ const frame=new Uint8Array(180*120).fill(180)
+ for(let y=0;y<120;y++)frame.fill(10,y*180+88,y*180+93)
+ const arms=[[null,null,[90+dir*40,53]]]
+ assert.equal(track(frame,180,120,[]),null)
+ assert.equal(track(frame,180,120,arms).angle,0)
+ for(let i=0;i<10;i++)track(frame,180,120,[])
+ assert.equal(track(frame,180,120,[]),null)
+ const samples=[-48,-36,-24,-12,0,12,24,36,48].map(a=>({angle:a*dir}))
+ assert.deepEqual(kayakSegment(samples,30,dir).sweeps,[{start:0,v:4,end:8}])
+ assert.equal(kayakSegment(samples,30,-dir).sweeps.length,0)
+ assert.equal(kayakSegment([samples[0],samples[4],samples[8]],30,dir).sweeps.length,0)
+}
+const series=[0,16,36,52,72,108,124].map(v=>({v}))
+assert.deepEqual(kayakRun(series,30),series.slice(0,5))
+assert.deepEqual(kayakRun([],30),[])

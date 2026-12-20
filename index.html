@@ -74,6 +74,13 @@ body:not(.simple) #easy{display:none}
 <div id="cards"></div>
 <button id="advance" class="primary">Siguiente</button>
 <small id="caveat"></small>
+<div id="series" hidden>
+<label for="stroke">Ver otra palada</label><select id="stroke"></select>
+<details id="compare"><summary>Comparar el ritmo de los dos lados</summary>
+<label for="firstSide">¿De qué lado entra la primera palada de esta serie?</label>
+<select id="firstSide"><option value="">Sin confirmar</option><option>Izquierda</option><option>Derecha</option></select>
+<p id="rhythm" aria-live="polite"></p>
+</details></div>
 <button class="quiet" id="restart">Volver a elegir</button>
 </div>
 <button class="quiet choose">Cambiar video</button>
@@ -94,7 +101,7 @@ body:not(.simple) #easy{display:none}
 <small id="pinStatus" aria-live="polite"></small>
 </details>
 <details open id="shaftPanel" style="margin-top:12px;background:#091824">
-<summary>Pértiga y fases · C1 lateral</summary>
+<summary>Pértiga y fases · vista lateral</summary>
 <p><small>Usa un clip corto de frecuencia constante. Ajusta FPS y dirección de avance. La fase es aproximada y no confirma el contacto con el agua.</small></p>
 <select id="bow" aria-label="Dirección del bote"><option value="1">Proa a la izquierda</option><option value="-1">Proa a la derecha</option></select>
 <button class="primary" id="scan">Analizar clip</button>
@@ -291,22 +298,109 @@ function segment(lines,fps,direction=1){
  return {phases,sweeps}
 }
 if(typeof module!=='undefined') module.exports.segment=segment
+
+// K1 lateral. La última posición del hombro guía una búsqueda breve
+// cuando una mano o el cuerpo quedan ocultos.
+function kayakTracker(fps,dir){
+ let anchor=null,age=0
+ return function(pixels,w,h,arms){
+  const shoulders=arms.map(a=>a[2]).filter(Boolean)
+  if(shoulders.length){
+   const mean=k=>shoulders.reduce((n,p)=>n+p[k],0)/shoulders.length
+   anchor=[mean(0),mean(1)];age=0
+  }
+  if(!anchor||++age>Math.ceil(.3*fps))return null
+  const [cx,cy]=anchor
+  let best=null
+  for(let angle=-56;angle<=56;angle+=4){
+   const rad=angle*Math.PI/180,s=Math.sin(rad),c=Math.cos(rad)
+   for(let offset=16;offset<=100;offset+=2){
+    const x=cx-dir*offset,y=cy+7
+    let score=0,hits=0,top=0
+    for(let k=-36;k<=36;k+=2){
+     const u=Math.round(x+s*k),v=Math.round(y+c*k)
+     if(u<6||u>=w-6||v<6||v>=h-6)continue
+     const i=v*w+u,d=Math.round(c*5)-w*Math.round(s*5)
+     const l=pixels[i-d]-pixels[i],r=pixels[i+d]-pixels[i]
+     if(l*r<=0)continue
+     const delta=Math.min(Math.abs(l),Math.abs(r),60)
+     if(delta>11){hits++;score+=delta;if(k<0)top++}
+    }
+    if(hits>=16&&top>=6&&hits-top>=6&&score>490&&(!best||score>best.score)){
+     best={angle,score,a:[x-s*36,y-c*36],b:[x+s*36,y+c*36]}
+    }
+   }
+  }
+  return best
+ }
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{kayakTracker})
+
+// Conserva solo barridos con evidencia a ambos lados del cruce.
+function kayakSegment(lines,fps,dir){
+ const {sweeps:candidates}=segment(lines,fps,dir)
+ const phases=lines.map(()=>''),sweeps=[]
+ for(const {v} of candidates){
+  const edge=sign=>{
+   let last=0,n=0,index=v
+   for(let j=1;j<=Math.ceil(fps*.24);j++){
+    const i=v+j*sign
+    if(!lines[i])continue
+    const a=sign*dir*lines[i].angle
+    if(a<last-8||a<0)break
+    if(a>last){index=i;last=a;n++}
+    if(a>=48)break
+   }
+   return n>=2&&last>=28?index:null
+  }
+  const start=edge(-1),end=edge(1)
+  if(start===null||end===null||start<=sweeps.at(-1)?.end)continue
+  sweeps.push({start,v,end})
+  phases.fill('Tracción',start,end+1)
+  phases[start]='Entrada';phases[v]=lines[v]?'Vertical':'Vertical interpolada';phases[end]='Salida'
+ }
+ return {phases,sweeps}
+}
+
+// Elige la serie regular más larga. Una pausa interrumpe la alternancia.
+function kayakRun(sweeps,fps){
+ let best=[]
+ for(let i=0;i<sweeps.length;i++){
+  const run=[sweeps[i]]
+  for(let j=i+1;j<sweeps.length;j++){
+   const gap=(sweeps[j].v-sweeps[j-1].v)/fps
+   if(gap<.38||gap>.85)break
+   if(run.length>=3){
+    const cycle=sweeps[j].v-sweeps[j-2].v
+    const prev=sweeps[j-1].v-sweeps[j-3].v
+    if(Math.abs(cycle-prev)>.18*prev)break
+   }
+   run.push(sweeps[j])
+  }
+  if(run.length>best.length)best=run
+ }
+ return best
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{kayakSegment,kayakRun})
 let previews=[],analysis=null, scanning=false
 function clearPaddle(){
+ $('series').hidden=true;sequence=[]
  moments=[];analysis=null
  $('downloadP').disabled=true
  for(const id of ['angleP','eventsP','progressP'])$(id).textContent=''
 }
 function showPaddle(){
- if(!analysis||val('boat')!=='C1')return
+ if(!analysis)return
  const i=Math.min(analysis.lines.length-1,Math.floor(v.currentTime*analysis.fps+.001))
  const line=analysis.lines[i]
  $('angleP').textContent=(analysis.phases[i]||'Sin fase')+' · '+(line?(line.angle*analysis.dir).toFixed(1)+'°':'—')
- if(!line)return
+ if(!line||(simple()&&val('boat')==='K1'&&!analysis.phases[i]))return
  const scale=c.width/analysis.width
  ctx.save();ctx.scale(scale,scale)
- ctx.strokeStyle='#ff5364';ctx.lineWidth=4
+ ctx.strokeStyle=simple()?'#fcff72':'#ff5364';ctx.lineWidth=simple()?6:4
+ if(simple()){ctx.lineCap='round';ctx.shadowColor='#06151e';ctx.shadowBlur=4}
  ctx.beginPath();ctx.moveTo(...line.a);ctx.lineTo(...line.b);ctx.stroke()
+ if(simple()){ctx.restore();return}
  ctx.setLineDash([5,5]);ctx.strokeStyle='white';ctx.lineWidth=1.5
  ctx.beginPath();ctx.moveTo(...line.a);ctx.lineTo(line.a[0],line.b[1]);ctx.stroke();ctx.restore()
 }
@@ -335,13 +429,14 @@ $('scan').onclick=async()=>{
  previews=[];moments=[]
  const fps=simple()?30:+val('fps'),dir=+val('bow')
  if(!v.videoWidth||!Number.isFinite(v.duration)||fps<1||fps>240||!Number.isFinite(fps))return alert('Carga un clip y revisa sus FPS.')
- if(val('boat')!=='C1'||loading)return
+ if(loading)return
  if(notes.length&&!confirm('Se limpiarán las marcas del cuadro actual. ¿Continuar?'))return
  if(!reference.length&&!active)await $('autoPose').onclick()
  if(!reference.length&&!active)return
  v.pause()
  const before=v.currentTime,lines=[], count=Math.round(v.duration*fps)
- const tmp=document.createElement('canvas'),width=tmp.width=Math.min(800,c.width)
+ const kayak=val('boat')==='K1',track=kayakTracker(fps,dir)
+ const tmp=document.createElement('canvas'),width=tmp.width=Math.round(c.width*Math.min(1,800/(kayak?Math.max(c.width,c.height):c.width)))
  tmp.height=Math.round(c.height*width/c.width)
  const g=tmp.getContext('2d',{willReadFrequently:true}),gray=new Uint8Array(width*tmp.height)
  const controls=[...document.querySelectorAll('button:not(#scan),input,select')].filter(el=>!el.disabled)
@@ -358,11 +453,14 @@ $('scan').onclick=async()=>{
    $('waitText').textContent='Revisando el movimiento de la pala. Mantén esta ventana abierta.'
    const pixels=g.getImageData(0,0,width,tmp.height).data
    for(let j=0;j<gray.length;j++)gray[j]=(pixels[4*j]*77+pixels[4*j+1]*150+pixels[4*j+2]*29)>>8
-   lines.push(shaft(gray,width,tmp.height,wrist(0),wrist(1)))
+   if(kayak){
+    const scaled=arms.map(arm=>arm.map(p=>p?.map(x=>x*width/c.width)))
+    lines.push(track(gray,width,tmp.height,scaled))
+   }else lines.push(shaft(gray,width,tmp.height,wrist(0),wrist(1)))
    $('progressP').textContent='Cuadro '+(i+1)+' / '+count
   }
   if(scanning){
-   analysis={lines,width,fps,dir,...segment(lines,fps,dir)}
+   analysis={lines,width,fps,dir,...(kayak?kayakSegment:segment)(lines,fps,dir)}
    summarize()
   }else clearPaddle()
  }catch(e){clearPaddle();$('progressP').textContent='Análisis interrumpido. Comprueba el formato.'}
@@ -380,7 +478,7 @@ $('downloadP').onclick=()=>{
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 for(const el of ['fps','bow','boat'])$(el).addEventListener('change',()=>{
- clearPaddle();$('shaftPanel').hidden=val('boat')!=='C1';draw()
+ clearPaddle();draw()
 })
 function draw(){
  if(!v.videoWidth)return
@@ -452,7 +550,7 @@ const advice={
 }
 const hints={
  C1:['Mira la hoja, no solo la mano. Avanza despacio hasta ver el primer contacto con el agua.','Observa la mano superior y el codo de abajo mientras la pala se pone de pie.','Sigue la hoja hasta que quede libre del agua. Fíjate si haces un giro para mantener el rumbo.'],
- K1:['Elige un lado. Mira qué tan adelante toca la hoja el agua.','Sigue el brazo que tira y observa cuándo empieza a doblarse el codo.','Busca la hoja junto a tu cadera y sigue su recorrido hasta que salga del agua.']
+ K1:['Sigue la hoja que baja. Mira dónde toca el agua por primera vez.','Sigue el brazo que tira y observa cuándo empieza a doblarse el codo.','Busca la hoja junto a tu cadera y sigue su recorrido hasta que salga del agua.']
 }
 let moments=[],step=0,manual=false,busy=false,repeatEnd=null
 const simple=()=>document.body.classList.contains('simple')
@@ -472,11 +570,7 @@ function screen(id){
  document.querySelectorAll('.choose').forEach(el=>el.disabled=busy)
 }
 function instructions(){
- const canoe=val('kind')==='C1'
- $('orientation').hidden=!canoe
- $('how').textContent=canoe?'Buscaremos tres momentos para revisar una palada.':'Elige tres momentos de un mismo lado. En kayak la selección es manual.'
- $('begin').textContent=canoe?'Analizar mi palada':'Revisar mi palada'
- $('byHand').hidden=!canoe
+ $('how').textContent='Buscaremos tres momentos para revisar una palada.'
 }
 function thumbnail(){
  const t=document.createElement('canvas')
@@ -515,29 +609,60 @@ function selectMoment(i){
 function chooseManual(){
  moments=[];manual=true;step=0;v.pause();screen('outcome');explain()
 }
+let sequence=[]
+function reviewStroke(index){
+ const s=sequence[index],{fps,lines}=analysis
+ const entry=val('boat')==='K1'?s.start:Math.round(s.start+(s.v-s.start)*.22)
+ moments=[entry,s.v,s.end].map(i=>({t:(i+.1)/fps,thumb:previews[i],estimated:!lines[i]}))
+ manual=false;screen('outcome');selectMoment(0)
+}
+function labelStrokes(){
+ const first=val('firstSide'),other=first==='Izquierda'?'Derecha':'Izquierda'
+ const labels=[first,other]
+ const index=Math.max(0,$('stroke').selectedIndex)
+ $('stroke').replaceChildren(...sequence.map((s,i)=>new Option('Palada '+(i+1)+(first?' · '+labels[i%2]+' (estimada)':''),i)))
+ $('stroke').selectedIndex=index
+ const hint='Suponemos que alternas los lados. Comprueba la serie en cámara lenta.'
+ if(!first){$('rhythm').textContent='Revisa la primera palada antes de elegir un lado.';return}
+ const times=[[],[]]
+ for(let i=1;i<sequence.length;i++)times[(i-1)%2].push((sequence[i].v-sequence[i-1].v)/analysis.fps)
+ const means=times.map(arr=>arr.reduce((a,b)=>a+b,0)/arr.length)
+ const difference=means[0]-means[1]
+ $('rhythm').textContent=(Math.abs(difference)<=2/analysis.fps?
+  'El tiempo entre apoyos es parecido en ambos sentidos.':
+  'Después del apoyo de la '+labels[difference>0?0:1].toLowerCase()+' pasa más tiempo hasta el siguiente. Repite el video y observa cómo preparas la otra hoja.')+' '+hint
+}
+$('firstSide').onchange=labelStrokes
+$('stroke').onchange=()=>reviewStroke(+$('stroke').value)
 function finish(){
  busy=false
- if(!analysis?.sweeps.length){
+ const kayak=val('boat')==='K1'
+ sequence=analysis?(kayak?kayakRun(analysis.sweeps,analysis.fps):analysis.sweeps):[]
+ $('series').hidden=true
+ if(sequence.length<(kayak?2:1)){
   screen('setup')
-  $('how').textContent='No pudimos separar una palada. Elige los momentos a mano o prueba un clip más cercano y de lado.'
+  $('how').textContent='No pudimos seguir la pala con claridad. Elige los momentos a mano o prueba un clip más cercano y de lado.'
   return
  }
- const {sweeps,fps,lines}=analysis
- const s=sweeps.find(x=>x.start>0&&x.end<lines.length-1&&lines[x.v])||sweeps.find(x=>x.start>0)||sweeps[0]
- moments=[Math.round(s.start+(s.v-s.start)*.22),s.v,s.end].map(i=>({t:(i+.1)/fps,thumb:previews[i],estimated:!lines[i]}))
- manual=false;screen('outcome');selectMoment(0)
+ const {lines}=analysis
+ if(kayak){
+  $('series').hidden=false;$('compare').hidden=sequence.length<5
+  $('compare').open=false;$('firstSide').value='';$('stroke').replaceChildren();labelStrokes()
+ }
+ const index=kayak?0:sequence.findIndex(x=>x.start>0&&x.end<lines.length-1&&lines[x.v])
+ reviewStroke(Math.max(0,index))
 }
 async function start(){
  $('boat').value=val('kind');$('bow').value=val('heading')
- $('shaftPanel').hidden=val('boat')!=='C1';coach()
- if(val('boat')==='K1'){clearPaddle();chooseManual();return}
+ coach()
+
  if(v.duration>30&&!confirm('Este video puede tardar varios minutos. Para ir más rápido, usa un fragmento de pocos segundos. ¿Analizarlo completo?'))return
  busy=true;previews=[];screen('waiting');$('bar').removeAttribute('value');$('stop').hidden=true
  $('waitText').textContent='Preparando el detector. Puede tardar un poco.'
  try{await $('scan').onclick()}finally{finish()}
 }
 $('begin').onclick=start
-$('byHand').onclick=()=>{clearPaddle();$('boat').value=val('kind');$('shaftPanel').hidden=val('boat')!=='C1';coach();chooseManual()}
+$('byHand').onclick=()=>{clearPaddle();$('boat').value=val('kind');coach();chooseManual()}
 $('stop').onclick=()=>{scanning=false;$('stop').hidden=true}
 $('restart').onclick=()=>{repeatEnd=null;v.pause();moments=[];instructions();screen('setup')}
 $('kind').onchange=instructions

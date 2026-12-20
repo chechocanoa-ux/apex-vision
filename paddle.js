@@ -74,3 +74,87 @@ function segment(lines,fps,direction=1){
  return {phases,sweeps}
 }
 if(typeof module!=='undefined') module.exports.segment=segment
+
+// K1 lateral. La última posición del hombro guía una búsqueda breve
+// cuando una mano o el cuerpo quedan ocultos.
+function kayakTracker(fps,dir){
+ let anchor=null,age=0
+ return function(pixels,w,h,arms){
+  const shoulders=arms.map(a=>a[2]).filter(Boolean)
+  if(shoulders.length){
+   const mean=k=>shoulders.reduce((n,p)=>n+p[k],0)/shoulders.length
+   anchor=[mean(0),mean(1)];age=0
+  }
+  if(!anchor||++age>Math.ceil(.3*fps))return null
+  const [cx,cy]=anchor
+  let best=null
+  for(let angle=-56;angle<=56;angle+=4){
+   const rad=angle*Math.PI/180,s=Math.sin(rad),c=Math.cos(rad)
+   for(let offset=16;offset<=100;offset+=2){
+    const x=cx-dir*offset,y=cy+7
+    let score=0,hits=0,top=0
+    for(let k=-36;k<=36;k+=2){
+     const u=Math.round(x+s*k),v=Math.round(y+c*k)
+     if(u<6||u>=w-6||v<6||v>=h-6)continue
+     const i=v*w+u,d=Math.round(c*5)-w*Math.round(s*5)
+     const l=pixels[i-d]-pixels[i],r=pixels[i+d]-pixels[i]
+     if(l*r<=0)continue
+     const delta=Math.min(Math.abs(l),Math.abs(r),60)
+     if(delta>11){hits++;score+=delta;if(k<0)top++}
+    }
+    if(hits>=16&&top>=6&&hits-top>=6&&score>490&&(!best||score>best.score)){
+     best={angle,score,a:[x-s*36,y-c*36],b:[x+s*36,y+c*36]}
+    }
+   }
+  }
+  return best
+ }
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{kayakTracker})
+
+// Conserva solo barridos con evidencia a ambos lados del cruce.
+function kayakSegment(lines,fps,dir){
+ const {sweeps:candidates}=segment(lines,fps,dir)
+ const phases=lines.map(()=>''),sweeps=[]
+ for(const {v} of candidates){
+  const edge=sign=>{
+   let last=0,n=0,index=v
+   for(let j=1;j<=Math.ceil(fps*.24);j++){
+    const i=v+j*sign
+    if(!lines[i])continue
+    const a=sign*dir*lines[i].angle
+    if(a<last-8||a<0)break
+    if(a>last){index=i;last=a;n++}
+    if(a>=48)break
+   }
+   return n>=2&&last>=28?index:null
+  }
+  const start=edge(-1),end=edge(1)
+  if(start===null||end===null||start<=sweeps.at(-1)?.end)continue
+  sweeps.push({start,v,end})
+  phases.fill('Tracción',start,end+1)
+  phases[start]='Entrada';phases[v]=lines[v]?'Vertical':'Vertical interpolada';phases[end]='Salida'
+ }
+ return {phases,sweeps}
+}
+
+// Elige la serie regular más larga. Una pausa interrumpe la alternancia.
+function kayakRun(sweeps,fps){
+ let best=[]
+ for(let i=0;i<sweeps.length;i++){
+  const run=[sweeps[i]]
+  for(let j=i+1;j<sweeps.length;j++){
+   const gap=(sweeps[j].v-sweeps[j-1].v)/fps
+   if(gap<.38||gap>.85)break
+   if(run.length>=3){
+    const cycle=sweeps[j].v-sweeps[j-2].v
+    const prev=sweeps[j-1].v-sweeps[j-3].v
+    if(Math.abs(cycle-prev)>.18*prev)break
+   }
+   run.push(sweeps[j])
+  }
+  if(run.length>best.length)best=run
+ }
+ return best
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{kayakSegment,kayakRun})

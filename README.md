@@ -1,11 +1,18 @@
-# APEX Vision 0.3.1
+# APEX Vision 0.4
 
 ## Revisa una palada
-Abre index.html en Chrome y elige un video corto de lado. Para canoa indica hacia dónde avanza el bote y pulsa **Analizar mi palada**. Toca Entrada, Apoyo o Salida para ver dónde mirar. Desde Salida puedes repetir el movimiento a cámara lenta.
+Abre index.html en Chrome y elige un video corto de lado. Elige canoa o kayak, indica hacia dónde avanza el bote y pulsa **Analizar mi palada**. Toca Entrada, Apoyo o Salida para ver dónde mirar. Desde Salida puedes repetir el movimiento a cámara lenta.
 
-En kayak, o si la pala queda oculta, pausa y guarda cada momento con la barra del video. En kayak sigue una sola hoja durante los tres momentos. Esta vista propone preguntas de observación. No puntúa al deportista.
+Si la pala queda oculta, pausa y guarda cada momento con la barra del video. En kayak sigue una sola hoja durante los tres momentos. Esta vista propone preguntas de observación. No puntúa al deportista.
 
-La vista sencilla de canoa toma 30 muestras por segundo de reproducción. La entrada y la salida son aproximaciones basadas en el barrido de la pala. Para revisar los cuadros originales y ajustar la frecuencia usa **Modo entrenador**.
+La vista sencilla toma 30 muestras por segundo de reproducción. La entrada y la salida son aproximaciones basadas en el barrido de la pala. Para revisar los cuadros originales y ajustar la frecuencia usa **Modo entrenador**.
+
+## Kayak de perfil · experimental
+Elige **Ver otra palada** para recorrer la serie continua más larga. Para comparar el ritmo, vuelve a la primera palada e indica de qué lado entra la hoja desde la perspectiva del palista. Si tienes dudas, deja el lado sin confirmar. La app supone que alternas izquierda y derecha dentro de la serie. Una palada omitida puede invertir las etiquetas.
+
+El detector busca una línea contrastada delante de los hombros. Admite hasta 0,3 segundos sin hombros visibles. Funciona mejor con una pala grande en la imagen y un fondo uniforme. El trazo representa un segmento estimado de la pértiga. Las posiciones de las muñecas se muestran en modo entrenador cuando MediaPipe las identifica. El inicio y el final son referencias visuales del barrido y pueden caer dentro o fuera del agua.
+
+La vista sencilla requiere dos barridos consecutivos. Con cinco o más permite comparar el tiempo medio desde cada apoyo hasta el siguiente del otro lado. Se usan cruces por la vertical como referencia. Se consideran intervalos de 0,38 a 0,85 segundos y se corta la serie si la duración de un ciclo cambia más del 18 % respecto al anterior. Se describe como parecido un desfase de hasta dos muestras. Estos límites son heurísticos y pueden excluir salidas o cambios de ritmo. El resultado no mide fuerza, eficacia ni equilibrio muscular.
 
 ## Modo entrenador
 Herramienta experimental independiente para un palista en C1 o K1. Abre index.html en Chrome, selecciona un MP4 H.264, ajusta FPS y pulsa Detectar pose. La primera ejecución descarga la biblioteca MediaPipe desde jsDelivr y el modelo de Google. El vídeo se procesa localmente. Cada imagen se estima por separado. Para revisión manual, oculta la pose, selecciona fase, lado de paleo y medida, toca los puntos y pulsa Registrar. El CSV de la interfaz recoge los registros manuales. Descárgalo antes de cerrar.
@@ -40,8 +47,9 @@ El algoritmo busca una franja oscura próxima a las dos muñecas. Acepta cruces 
 Tras ejecutar pose.py, utiliza el mismo vídeo original sin metadatos de rotación y el CSV de postura. Requiere Node 18+ y FFmpeg. Cambia izquierda por derecha según la proa.
 ```sh
 node scan.cjs video.mp4 resultado.csv izquierda > pala.csv
+node scan.cjs kayak.mp4 kayak.csv izquierda K1 > pala-kayak.csv
 node test_paddle.js
 ```
-El navegador usa MediaPipe por imagen. La línea de comandos usa las muñecas de pose.py con seguimiento temporal. Los resultados pueden diferir. El código de paddle.js está incluido también en index.html para abrirlo sin servidor. Las pruebas verifican que ambos coincidan.
+El navegador usa MediaPipe por imagen. La línea de comandos usa las muñecas en C1 y los hombros en K1 de pose.py con seguimiento temporal. Los resultados pueden diferir. El código de paddle.js está incluido también en index.html para abrirlo sin servidor. Las pruebas verifican que ambos coincidan.
 
 Cuando faltan cuadros entre dos lecturas de signo opuesto, ambas a 20° o menos de la vertical y dentro de la ventana temporal, se estima el instante por interpolación lineal y se redondea al cuadro más cercano. Si el cuadro carece de lectura se etiqueta «Vertical interpolada» sin inventar un ángulo. El CSV usa índices desde cero. Una vertical con lectura es la muestra próxima al cruce, no una medición exacta de 0°. El detector requiere revisión en otros deportistas y condiciones.
