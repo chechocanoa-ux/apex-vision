@@ -54,6 +54,16 @@ body:not(.simple) #easy{display:none}
 #zoom{width:100%;height:auto;display:block;cursor:crosshair;border-radius:8px;margin-bottom:6px}
 #easy #angleRead{color:#ffea8f}
 @media(min-width:781px){#review:has(#bodyReview[open]){align-items:start}#review:has(#bodyReview[open]) #movie{position:sticky;top:12px}}
+#gesture{width:100%;max-height:32vh;object-fit:contain;display:block;cursor:pointer}
+#practice{margin:12px 0;padding:14px;background:#0e2a39;border-radius:14px}
+#practice summary,#practice a{color:#75f5d7;cursor:pointer;font-weight:700}
+#practice [aria-pressed=true]{background:#bcff75;color:#07212a}
+#practice small,#practice label{margin-top:10px}
+#attempts,#votes{display:flex;gap:4px;flex-wrap:wrap}
+#practice button{flex:1;margin:4px 0;padding:5px;font-size:14px}
+#practice #replayPart{width:100%;margin:12px 0}
+#practice #exercise{padding:10px;margin-top:12px}
+#verdict{color:#ffea8f}
 </style>
 <body class="simple">
 <header><h1>APEX <b>Vision</b></h1><button id="switchView">Modo entrenador</button></header>
@@ -108,6 +118,23 @@ body:not(.simple) #easy{display:none}
 <small>Para ver si retrocedes, marca el mismo detalle del bote en entrada y apoyo, con zoom de cámara constante. Marca la misma rodilla visible. Los cambios se guardan solo durante esta revisión.</small>
 </details>
 <details><summary>Referencias y límites</summary><div id="evidence"></div></details>
+</details>
+<details id="practice" hidden>
+<summary>Revisar errores frecuentes</summary>
+<label for="topic">¿Qué quieres observar?</label>
+<select id="topic"></select>
+<strong id="question"></strong>
+<p id="look"></p>
+<canvas id="gesture" width="640" height="360" aria-label="Palada seleccionada"></canvas>
+<div id="attempts"></div>
+<small id="groupHint"></small>
+<button id="replayPart">Ver el gesto en cámara lenta</button>
+<div id="votes"><button data-vote="yes">Sí</button><button data-vote="no">No</button><button data-vote="hidden">No se ve</button></div>
+<div aria-live="polite"><p id="tally"></p><strong id="verdict"></strong></div>
+<details id="exercise"><summary>Ejercicio y comprobación</summary>
+<p id="tryIt"></p><b>En tu próxima grabación</b><p id="verify"></p></details>
+<small id="guideLink"></small>
+<small>Tu revisión es visual. Las prácticas son sugerencias. Un patrón repetido no demuestra por sí solo un error.</small>
 </details>
 <details id="report" hidden>
 <summary>Ver mis consejos</summary>
@@ -505,6 +532,7 @@ function bodyAngles(p,dir=1){
 if(typeof module!=='undefined')module.exports={bodyAngles,bodyPoints}
 let previews=[],analysis=null, scanning=false
 function clearPaddle(){
+ observations={};$('practice').hidden=true;$('practice').open=false
  bodyCache={};$('bodyReview').hidden=true;$('bodyReview').open=false
  $('series').hidden=true;$('report').hidden=true;sequence=[]
  moments=[];analysis=null
@@ -612,7 +640,7 @@ function draw(){
   const current=t<moments[0].t-.06||t>moments[2].t+.26?-1:t<moments[1].t-.01?0:t<moments[2].t-.01?1:2
   if(current!==step){step=current;explain()}
  }
- ctx.drawImage(v,0,0);if(!simple()||scanning)paint();showPaddle();$('seek').value=v.currentTime;$('time').textContent=v.currentTime.toFixed(3)+' s'
+ ctx.drawImage(v,0,0);if(!simple()||scanning)paint();showPaddle();if(simple()&&$('practice').open)mirrorStroke();$('seek').value=v.currentTime;$('time').textContent=v.currentTime.toFixed(3)+' s'
  ctx.strokeStyle='#bef94b';ctx.fillStyle='#ff9036';ctx.lineWidth=c.width/230
  ctx.beginPath();pts.forEach(([x,y])=>ctx.lineTo(x,y));ctx.stroke()
  for(let [x,y] of pts){ctx.beginPath();ctx.arc(x,y,c.width/110,0,7);ctx.fill()}
@@ -742,7 +770,8 @@ function reviewStroke(index){
  const reviewed=analysis.reviewed?.[strokeKey]
  moments=bodyCache[strokeKey]??= (reviewed?reviewed.map(({frame,points})=>({t:(frame+.1)/fps,thumb:previews[frame],points:structuredClone(points),marked:true})):[entry,s.v,s.end].map(i=>({t:(i+.1)/fps,thumb:previews[i],estimated:!lines[i]})))
  prepareBody()
- manual=false;screen('outcome');selectMoment(0)
+ setupPractice(index)
+ manual=false;screen('outcome');selectMoment($('practice').open?reviewTopic()[2]:0)
 }
 function labelStrokes(){
  const first=val('firstSide'),other=first==='Izquierda'?'Derecha':'Izquierda'
@@ -813,7 +842,7 @@ $('advance').onclick=()=>{
   v.pause()
   if(step&&v.currentTime<=moments[step-1].t){$('caveat').textContent='Avanza un poco más allá del momento anterior.';return}
   moments[step]={t:v.currentTime,thumb:thumbnail()};moments.length=step+1
-  if(step===2){manual=false;prepareBody();renderAdvice();selectMoment(0)}else{step++;explain()}
+  if(step===2){manual=false;prepareBody();setupPractice(0);renderAdvice();selectMoment(0)}else{step++;explain()}
  }else if(step<2)selectMoment(step+1)
  else{selectMoment(0);repeatEnd=moments[2].t+.18;v.playbackRate=.5;v.play()}
 }
@@ -967,6 +996,140 @@ function shiftBody(delta){
 }
 $('earlier').onclick=()=>shiftBody(-1)
 $('later').onclick=()=>shiftBody(1)
+// Preguntas observables. Las prácticas son propuestas, no criterios de puntuación.
+const practiceTopics={
+ C1:[
+  ['Mano superior baja','Vertical',1,
+   'Cuando la pala está vertical, ¿la mano superior queda claramente por debajo de la coronilla?',
+   'Mira la altura en el apoyo. Que la mano baje desde la entrada no basta para marcar «Sí».',
+   'Palea suave y guía la empuñadura hacia delante, con los hombros relajados. Evita empujarla hacia abajo antes del apoyo.',
+   'Pausa otra serie en la vertical y compara la mano con la coronilla.'],
+  ['El tronco sigue bajando','Tracción',1,
+   'Después de la vertical, ¿el tronco sigue inclinándose hacia delante en vez de empezar a levantarse?',
+   'Sigue el segmento entre cadera y hombro. La inclinación al entrar no determina por sí sola si bajas demasiado.',
+   'Ensaya paladas suaves. Siente el apoyo de la hoja y acompaña el tirón levantando el tronco de forma progresiva, sin arquear la espalda.',
+   'Compara la inclinación al pasar por la vertical y al comenzar la extracción.'],
+  ['Cadera hacia atrás','Tracción',1,
+   'Entre la entrada y el apoyo, ¿la cadera se desplaza hacia popa respecto al bote?',
+   'Usa una marca fija del casco. Si cambia el zoom o pierdes la referencia, elige «No se ve». No se puede deducir el empuje de las piernas.',
+   'Prueba a ritmo cómodo un alcance algo más corto, sin bloquear la cadera ni modificar los apoyos de las piernas.',
+   'Filma de nuevo desde el mismo lado. Compara cadera y rodilla con la misma marca y comprueba si conservas un apoyo cómodo.'],
+  ['Salida que se prolonga','Salida',2,
+   '¿La hoja sigue en el agua cuando la mano inferior ya empieza a volver hacia delante?',
+   'Busca el último contacto. Separa una corrección intencional de rumbo en J. Si no puedes distinguirla, elige «No se ve».',
+   'En un tramo recto y tranquilo, ensaya una salida fluida antes de llevar la mano hacia delante. Conserva el control del rumbo.',
+   'Comprueba si la hoja queda libre antes del retorno y si mantienes la dirección.']
+ ],
+ K1:[
+  ['Codo que se dobla pronto','Tracción',0,
+   '¿El codo de tracción empieza a doblarse claramente antes de que se sumerja toda la hoja?',
+   'Sigue el brazo de abajo desde el primer contacto. Si el casco tapa la hoja, elige «No se ve».',
+   'A ritmo suave, deja que la hoja entre con el brazo largo y el codo relajado, sin bloquearlo. Acompaña el movimiento con el tronco.',
+   'Compara en el mismo lado qué ocurre primero, la inmersión completa o la flexión del codo.'],
+  ['Mano de empuje baja','Vertical',1,
+   '¿La mano que empuja pasa claramente por debajo de los ojos cuando la pala está vertical?',
+   'Compara la mano con los ojos en el apoyo, no al final de la palada.',
+   'Haz una pasada suave guiando la mano hacia delante cerca del nivel de los ojos, sin encoger el hombro ni forzar la altura.',
+   'Revisa el mismo lado al mismo ritmo y comprueba la altura de la mano en la vertical.'],
+  ['Extracción tardía','Fin del tirón',2,
+   '¿La hoja empieza a subir cuando la mano de tracción ya pasó claramente detrás de la cadera?',
+   'Observa cuándo empieza a subir, no dónde termina de salir. Una salpicadura aislada no indica un fallo.',
+   'Prueba a preparar la salida cuando la mano se aproxima a la cadera. Deja que la hoja salga sin alargar el tirón hacia atrás.',
+   'Compara el inicio de la subida respecto a la cadera en el mismo lado, manteniendo la cadencia.']
+ ]
+}
+// En kayak se revisa una sola paridad. No inferir el lado anatómico.
+function practiceGroup(count,current,kayak){
+ const stride=kayak?2:1
+ const first=current%stride+Math.floor(current/(stride*5))*stride*5
+ return Array.from({length:5},(_,i)=>first+i*stride).filter(i=>i<count)
+}
+function practiceCount(values){
+ const yes=values.filter(v=>v==='yes').length
+ const seen=yes+values.filter(v=>v==='no').length
+ const hidden=values.filter(v=>v==='hidden').length
+ return {yes,seen,hidden,repeated:seen>=3&&yes>=3&&yes>seen/2}
+}
+if(typeof module!=='undefined')module.exports={practiceTopics,practiceGroup,practiceCount}
+function mirrorStroke(){
+ const canvas=$('gesture')
+ const h=Math.round(canvas.width*c.height/c.width)
+ if(h!==canvas.height)canvas.height=h
+ canvas.getContext('2d').drawImage(c,0,0,canvas.width,h)
+}
+let observations={},practiceIndex=0
+function reviewTopic(){
+ return practiceTopics[val('boat')][Number(val('topic'))||0]
+}
+function setupPractice(index){
+ practiceIndex=index
+ if($('practice').hidden){
+  $('topic').replaceChildren(...practiceTopics[val('boat')].map(([label],i)=>new Option(label,i)))
+  $('practice').hidden=false
+ }
+ renderPractice()
+}
+function renderPractice(){
+ const [,phase,,question,look,exercise,verify]=reviewTopic()
+ const kayak=val('boat')==='K1'
+ const group=practiceGroup(sequence.length||1,practiceIndex,kayak)
+ const records=observations[val('topic')]??={}
+ const {yes,seen,hidden,repeated}=practiceCount(group.map(i=>records[i]))
+ $('question').textContent=question
+ $('look').textContent=look
+ $('tryIt').textContent=exercise
+ $('verify').textContent=verify
+ $('attempts').replaceChildren(...group.map(i=>{
+  const el=document.createElement('button')
+  const status={yes:'Sí',no:'No',hidden:'?'}[records[i]]
+  el.textContent=(i+1)+(status?' · '+status:'')
+  el.setAttribute('aria-label','Palada '+(i+1)+' · '+(status==='?'?'No se ve':status||'Sin revisar'))
+  el.setAttribute('aria-pressed',i===practiceIndex)
+  el.onclick=()=>{
+   if(sequence.length){$('stroke').selectedIndex=i;reviewStroke(i)}
+   else selectMoment(reviewTopic()[2])
+   $('gesture').scrollIntoView({block:'nearest'})
+  }
+  return el
+ }))
+ $('groupHint').textContent='Palada '+(practiceIndex+1)+' seleccionada. '+(kayak&&group.length>1?'Se supone que alternas. Comprueba que todas sean del mismo lado y que no falten paladas.':'Revisa el mismo gesto en cada palada.')
+ for(const btn of $('votes').children)btn.setAttribute('aria-pressed',records[practiceIndex]===btn.dataset.vote)
+ const pending=group.length-seen-hidden
+ $('tally').textContent=[seen?'Has marcado «Sí» en '+yes+' de '+seen+' visibles.':'',hidden?'Sin visibilidad, '+hidden+'.':'',pending?'Por revisar, '+pending+'.':''].filter(Boolean).join(' ')
+ $('verdict').textContent=repeated?'Se repite en tu revisión. Prueba un solo cambio.':
+  !seen&&!hidden?'Reproduce el gesto y elige una respuesta.':
+  seen<3?'Faltan paladas visibles para saber si se repite.':
+  seen+hidden<group.length?'Continúa con las paladas pendientes.':'No se confirma un patrón repetido en este grupo.'
+ $('exercise').open=repeated
+ const link=new DOMParser().parseFromString(cues[val('boat')][phase],'text/html').querySelector('a')
+ link.textContent='Ver guía técnica · '+phase.toLowerCase()
+ $('guideLink').replaceChildren(link)
+}
+$('practice').ontoggle=()=>{
+ if($('practice').open&&moments.length===3&&!manual){
+  $('bodyReview').open=false
+  selectMoment(reviewTopic()[2])
+ }
+}
+$('topic').onchange=()=>{renderPractice();selectMoment(reviewTopic()[2])}
+for(const btn of $('votes').children)btn.onclick=()=>{
+ const records=observations[val('topic')]
+ const key=btn.dataset.vote
+ if(records[practiceIndex]===key)delete records[practiceIndex]
+ else records[practiceIndex]=key
+ renderPractice()
+}
+$('gesture').onclick=()=>{if(v.paused)$('replayPart').click();else v.pause()}
+$('replayPart').onclick=()=>{
+ const phase=reviewTopic()[2]
+ const start=Math.max(0,moments[phase===2?1:0].t-.12)
+ const end=Math.min(v.duration,moments[phase===0?1:2].t+(phase===2?.4:.14))
+ jump(start)
+ repeatEnd=end
+ v.playbackRate=.5
+ v.play()
+ $('gesture').scrollIntoView({block:'nearest'})
+}
 layout()
 
 coach();update();render()

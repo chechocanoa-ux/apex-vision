@@ -1,4 +1,4 @@
-# APEX Vision 0.6
+# APEX Vision 0.7
 
 ## Revisa una palada
 Abre index.html en Chrome y elige un video corto de lado. Elige canoa o kayak, indica hacia dónde avanza el bote y pulsa **Analizar mi palada**. Toca Entrada, Apoyo o Salida para ver dónde mirar. Desde Salida puedes repetir el movimiento a cámara lenta.
@@ -18,6 +18,15 @@ Abre este panel tras analizar o guardar los tres momentos. Para cada fase puedes
 El análisis automático conserva las posiciones visibles de brazos y cadera, y en kayak estima la altura de los ojos. Los roles de los brazos se aproximan por altura de las muñecas y pueden intercambiarse. Comprueba los puntos antes de interpretar los resultados. Piernas, coronilla, referencia del casco y contactos requieren marcado manual. En la revisión manual se puede completar todo desde cero.
 
 El tronco y la pala usan la vertical de pantalla como cero y muestran magnitudes sin signo. La pala usa las dos manos cuando están disponibles y en su defecto el eje detectado. El ángulo interno de cadera es hombro–cadera–rodilla, distinto de la flexión anatómica. La lectura depende de la perspectiva, la rotación, las oclusiones y el horizonte. Las diferencias pequeñas pueden deberse al marcado. Las tolerancias de visualización no son umbrales de rendimiento. Los enlaces de las guías proceden de las transcripciones aportadas. Véase también Espinosa (2011), registro 6 de research/Piraguismo.csv, para las diferencias con la captura tridimensional.
+
+## Revisar errores frecuentes
+Después de identificar los momentos de la palada, abre **Revisar errores frecuentes**. Elige un gesto, mira la repetición y marca **Sí**, **No** o **No se ve**. Toca la misma respuesta para quitarla. Los botones numerados cambian de palada. Para más grupos, elige otra palada en el selector general. Las respuestas se guardan en memoria por gesto y palada hasta volver a analizar o cambiar de video.
+
+Se agrupan hasta cinco paladas detectadas. En K1 se agrupan pares o impares para comparar el mismo lado suponiendo alternancia. Revisa la secuencia, pues una omisión puede cambiar los lados. Una palada manual aislada permite consultar el ejercicio sin evaluar la repetición.
+
+La app abre la práctica si marcas «Sí» en al menos tres paladas visibles y en más de la mitad de las visibles revisadas. Las dudosas no cuentan. Es una regla de presentación, sin validación como criterio técnico. Un patrón durante una aceleración, una corrección de rumbo o un cambio de ritmo puede ser intencional. El usuario confirma cada observación. No hay diagnóstico automático.
+
+Las preguntas enlazan con las fases de los videos didácticos aportados. Los ejercicios son propuestas para probar a ritmo cómodo. Para comprobar un cambio, graba otra pasada desde el mismo lado y a cadencia similar. Cambia una sola consigna y vuelve a responder la misma pregunta.
 
 ## Ver mis consejos
 Después de revisar la palada abre **Ver mis consejos**. Reproduce la serie a cámara lenta para contrastar el mensaje con la imagen. Cada ficha propone una observación, una pregunta y una práctica. En una selección manual o si faltan datos, la ficha explica cómo grabar mejor. Los videos se quedan en el dispositivo.
@@ -70,6 +79,7 @@ node scan.cjs kayak.mp4 kayak.csv izquierda K1 > pala-kayak.csv
 node test_paddle.js
 node test_feedback.js
 node test_geometry.js
+node test_practice.js
 ```
 El navegador usa MediaPipe por imagen. La línea de comandos usa las muñecas en C1 y los hombros en K1 de pose.py con seguimiento temporal. Los resultados pueden diferir. El código de paddle.js está incluido también en index.html para abrirlo sin servidor. Las pruebas verifican que ambos coincidan.
 
