@@ -1,7 +1,7 @@
 # APEX Vision 0.9
 
 ## Probar la aplicación
-Para probarla en un computador, descarga [APEX-Vision.html](https://github.com/chechocanoa-ux/apex-vision/releases/download/v0.9.0/APEX-Vision.html) y ábrelo en Chrome. No necesitas cuenta de GitHub, instalar programas ni subir tus grabaciones al repositorio. Si el navegador de una empresa o centro educativo bloquea archivos HTML locales, usa la versión alojada una vez que esté disponible.
+Para probarla en un computador, descarga [la prueba en ZIP](https://github.com/chechocanoa-ux/apex-vision/archive/refs/tags/prueba-0.9.zip), descomprímela y abre **APEX-Vision.html** en Chrome. No necesitas cuenta de GitHub, instalar programas ni subir tus grabaciones al repositorio. Si el navegador de una empresa o centro educativo bloquea archivos HTML locales, usa la versión alojada una vez que esté disponible.
 
 Prueba primero con un MP4 H.264 lateral de 5 a 10 segundos a velocidad normal. El análisis funciona localmente y necesita conexión para descargar el detector. Los archivos seleccionados no se incluyen al compartir el enlace. Evita publicar videos personales en incidencias de GitHub.
 
