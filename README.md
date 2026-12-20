@@ -1,8 +1,16 @@
-# APEX Vision 1.0
+# APEX Vision 1.1
 
 [**Abrir la aplicación en GitHub Pages**](https://chechocanoa-ux.github.io/apex-vision/)
 
 Prueba un MP4 H.264 lateral de 5 a 10 segundos a velocidad normal. El video se procesa en tu dispositivo. El análisis automático necesita conexión para cargar el detector. No subas videos personales al repositorio. Para usar la interfaz descargada, abre index.html desde una copia local del proyecto.
+
+## Mi palada en 3 momentos
+
+Después de seleccionar una palada o guardar los tres momentos a mano, revisa los cuadros de entrada, apoyo y salida. Abre **Mi palada en 3 momentos**. Elige una pregunta de observación, añade si quieres nombre, prueba, fecha, fortaleza y consigna. Las marcas de la punta se muestran en rosa en las imágenes fijas. Representan posiciones en pantalla, sin compensar la cámara.
+
+- **Crear video corto** combina muestras del movimiento con tres pausas anotadas y una pregunta o consigna final. Mantén la pestaña visible hasta poder descargar el MP4 o WebM. El montaje vertical y sin audio no sirve para cronometrar la palada. La descarga depende de MediaRecorder y los formatos del navegador.
+- **Imprimir o guardar PDF** abre la impresión del navegador con los tres cuadros, ángulos disponibles, notas de esos cuadros, ejercicio y referencias. Elige guardar como PDF.
+- Repite la exportación después de editar. Comprueba los datos personales y los permisos de imagen antes de compartir los archivos.
 
 ## Reproductor
 1. Elige la modalidad y el sentido de avance. Pulsa **Analizar mi palada** para obtener estimaciones o marca puntos a mano. El modo **Video** deja la imagen limpia.
