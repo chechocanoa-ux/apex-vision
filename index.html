@@ -36,6 +36,12 @@ body:not(.simple) #easy{display:none}
 #easy .quiet{color:#bdd6df;background:none;text-decoration:underline;padding:5px;margin:0}
 #easy progress{accent-color:#bffc78;width:100%}
 @media(max-width:780px){#review{display:block}#movie{margin-bottom:16px}#movie canvas{max-height:40vh}header{margin-bottom:12px}#cards{margin:12px 0}body{padding:12px}#easy h2{font-size:26px}}
+#report{background:#10313c;border-radius:16px;margin:14px 0;padding:0 16px}
+#report>summary{padding:14px 0;color:#c4ff78;font-weight:700;cursor:pointer}
+#report h3{font-size:16px;color:#69e4d4;margin:4px 0}
+#report p{margin:0 0 14px}
+#report a{color:#bdeaff}
+#report small{padding:12px 0}
 </style>
 <body class="simple">
 <header><h1>APEX <b>Vision</b></h1><button id="switchView">Modo entrenador</button></header>
@@ -74,6 +80,17 @@ body:not(.simple) #easy{display:none}
 <div id="cards"></div>
 <button id="advance" class="primary">Siguiente</button>
 <small id="caveat"></small>
+<details id="report" hidden>
+<summary>Ver mis consejos</summary>
+<div aria-live="polite">
+<h3 id="seenHeading">Lo que se ve</h3><p id="seen"></p>
+<h3>Qué revisar</h3><p id="check"></p>
+<h3>Qué probar</h3><p id="drill"></p>
+</div>
+<button class="quiet" id="reviewClip">Repetir el tramo en cámara lenta</button>
+<small>Guía de observación · El apoyo se estima cuando la pala pasa por la vertical. Los ejercicios son propuestas de práctica.</small>
+<small><a target="_blank" rel="noopener" href="https://doi.org/10.47197/retos.v0i15.35001">Ritmo y técnica · Alacid</a> · <span id="source"></span></small>
+</details>
 <div id="series" hidden>
 <label for="stroke">Ver otra palada</label><select id="stroke"></select>
 <details id="compare"><summary>Comparar el ritmo de los dos lados</summary>
@@ -123,6 +140,49 @@ body:not(.simple) #easy{display:none}
 <details><summary>Biblioteca científica · 5 idiomas · 8 referencias</summary><p>Selección exploratoria de registros y resúmenes indexados en OpenAlex. Las aplicaciones son propuestas de trabajo. Ningún valor es un objetivo universal.</p><ol><li><a href="https://openalex.org/W2533431399" target="_blank" rel="noopener">KINEMATICS OF WOMEN&#x27;S SPRINT CANOEING TECHNIQUE</a> · 2016<br>EN · Canoa en ergómetro. Comparar contacto, vertical y final del impulso. No apareció una relación clara entre cinemática y potencia.</li><li><a href="https://doi.org/10.2478/v10078-011-0036-7" target="_blank" rel="noopener">Kinematic Analysis of Canoe Stroke and its Changes During Different Types of Paddling Pace - Case Study</a> · 2011<br>EN · Canoa. Etiquetar la salida y el ritmo de prueba antes de comparar tiempos y recorridos de la mano.</li><li><a href="https://doi.org/10.1123/jab.2014-0114" target="_blank" rel="noopener">Paddling Force Profiles at Different Stroke Rates in Elite Sprint Kayaking</a> · 2015<br>EN · Kayak. El perfil de fuerza cambia con la cadencia. Comparar ritmos semejantes y reservar la fuerza para instrumentación específica.</li><li><a href="https://openalex.org/W2109627974" target="_blank" rel="noopener">VALIDACIÓN METODOLÓGICA DEL ANÁLISIS CINEMÁTICO 3D DEL CICLO DE PALADA EN EL PIRAGÜISMO DE VELOCIDAD. UN ESTUDIO PILOTO</a> · 2011<br>ES · Kayak. Registrar por separado ambos lados. El estudio emplea 3D, por lo que sus ángulos no son directamente equivalentes a esta vista lateral.</li><li><a href="https://doi.org/10.47197/retos.v0i27.34360" target="_blank" rel="noopener">Evolución dinámica y cinemática sobre 200m en kayakistas senior de aguas tranquilas (Dynamical and kinematic evolution of the 200m test in senior sprint kayakers)</a> · 2015<br>ES · Kayak 200 m. Comparar por tramos de 50 m cuando se conozca la distancia. Un clip aislado no identifica fatiga.</li><li><a href="https://openalex.org/W3159311995" target="_blank" rel="noopener">Zum Einfluss der Lateralität in zyklischen Sportarten bei Nachwuchsathleten</a> · 2005<br>DE · Lateralidad en jóvenes. Fuente de contexto. Una diferencia entre lados requiere repetición antes de sugerir una corrección.</li><li><a href="https://openalex.org/W7223490356" target="_blank" rel="noopener">Общая физическая подготовка как основа формирования техники движений в гребле на байдарках</a> · 2024<br>RU · Preparación física general en kayak. Revisión teórica de ejercicios. Sin umbrales angulares aplicables.</li><li><a href="https://doi.org/10.1556/650.2019.31444" target="_blank" rel="noopener">Ép és mozgásukban korlátozott kajakos sportolók biomechanikai mozgáselemzése és összehasonlító vizsgálata</a> · 2019<br>HU · Biomecánica de kayakistas con y sin limitación de movilidad. Rangos articulares parecidos pueden coexistir con diferencias musculares. Evitar inferir activación desde el video.</li></ol></details>
 <p><small>Procesamiento local · Descarga el CSV antes de cerrar. Los ángulos dependen de la perspectiva. No se estima fuerza, potencia ni aceleración.</small></p>
 <script>
+// Reglas de revisión visual. Los márgenes son heurísticos, no normas deportivas.
+function feedback(boat,series,analysis,first=''){
+ const kayak=boat==='K1'
+ const limited={
+  state:'limited',seen:'Faltan apoyos claros y seguidos para comparar tu ritmo.',
+  check:'Revisa la entrada a cámara lenta. Busca el primer contacto de la hoja con el agua.',
+  drill:'Graba varias paladas seguidas de perfil, a ritmo cómodo. Mantén la pala completa dentro de la imagen.',
+  phase:'Entrada'
+ }
+ if(!analysis||series.length<(kayak?5:4))return limited
+ const {fps,lines}=analysis
+ const gaps=series.slice(1).map((s,i)=>s.v-series[i].v)
+ const median=gaps.slice().sort((a,b)=>a-b)[Math.floor(gaps.length/2)]
+ // Evita unir dos tramos de canoa si se perdió una palada.
+ if(series.some(s=>!lines[s.v]||Math.abs(lines[s.v].angle)>10)||
+    gaps.some(g=>g<=0||g>1.5*median||g<.6*median))return limited
+ const cycles=kayak?gaps.slice(1).map((g,i)=>g+gaps[i]):gaps
+ const mean=cycles.reduce((a,b)=>a+b,0)/cycles.length
+ const steady=Math.max(...cycles)-Math.min(...cycles)<=Math.max(2,.1*mean)
+ const seen=steady?(kayak?'El tiempo que tardas en volver a la misma hoja se mantiene parecido.':
+  'Mantienes un tiempo parecido entre apoyos consecutivos.'):
+  'El tiempo de una vuelta completa de la pala cambia en este tramo.'
+ const base={state:steady?'steady':'variable',seen,phase:'Vertical',
+  check:steady?(kayak?'Cuando la pala está vertical, compara la altura de la mano que empuja en ambos lados.':
+   'Cuando la pala está vertical, observa si la mano de arriba queda sobre la cabeza en cada palada.'):
+   'Comprueba si estabas acelerando o si cambió la preparación de la entrada.',
+  drill:steady?'Palea suave y mantén el ritmo. En otra grabación, pausa en cada apoyo y compara la posición de la mano superior.':
+   'En un tramo sin aceleraciones, marca un pulso cómodo al entrar la hoja. Vuelve a grabarte y compara el ritmo.'}
+ if(!kayak)return base
+ const pairs=[]
+ for(let i=1;i<gaps.length;i+=2)pairs.push(gaps[i-1]-gaps[i])
+ const margin=Math.max(2,fps/15)
+ const longer=pairs.every(d=>d>margin)?0:pairs.every(d=>d< -margin)?1:null
+ if(longer===null)return {...base,comparison:'No se aprecia una diferencia repetida en el mismo sentido.'}
+ const side=first?(longer===0?first:(first==='Izquierda'?'Derecha':'Izquierda')).toLowerCase():''
+ const comparison=side?'Tras el apoyo de la '+side+' tardas más en llegar al siguiente.':
+  'El tiempo entre apoyos alterna entre un intervalo corto y otro más largo.'
+ return {...base,comparison,phase:'Recobro',
+  check:comparison+' Mira cómo preparas la otra hoja. La diferencia por sí sola no indica un error.',
+  drill:'Palea suave contando «uno, dos» con las entradas. Graba otra pasada al mismo ritmo y comprueba si se repite la diferencia.'}
+}
+if(typeof module!=='undefined')module.exports={feedback}
+
 const $=id=>document.getElementById(id),v=$('v'),c=$('c'),ctx=c.getContext('2d'),val=id=>$(id).value
 let pts=[],rows=[],answer=null,url
 let reference=[], engine=null, visible=true, active=false, last=-1, joints=[], loading=false
@@ -384,7 +444,7 @@ function kayakRun(sweeps,fps){
 if(typeof module!=='undefined')Object.assign(module.exports,{kayakSegment,kayakRun})
 let previews=[],analysis=null, scanning=false
 function clearPaddle(){
- $('series').hidden=true;sequence=[]
+ $('series').hidden=true;$('report').hidden=true;sequence=[]
  moments=[];analysis=null
  $('downloadP').disabled=true
  for(const id of ['angleP','eventsP','progressP'])$(id).textContent=''
@@ -622,15 +682,26 @@ function labelStrokes(){
  const index=Math.max(0,$('stroke').selectedIndex)
  $('stroke').replaceChildren(...sequence.map((s,i)=>new Option('Palada '+(i+1)+(first?' · '+labels[i%2]+' (estimada)':''),i)))
  $('stroke').selectedIndex=index
- const hint='Suponemos que alternas los lados. Comprueba la serie en cámara lenta.'
- if(!first){$('rhythm').textContent='Revisa la primera palada antes de elegir un lado.';return}
- const times=[[],[]]
- for(let i=1;i<sequence.length;i++)times[(i-1)%2].push((sequence[i].v-sequence[i-1].v)/analysis.fps)
- const means=times.map(arr=>arr.reduce((a,b)=>a+b,0)/arr.length)
- const difference=means[0]-means[1]
- $('rhythm').textContent=(Math.abs(difference)<=2/analysis.fps?
-  'El tiempo entre apoyos es parecido en ambos sentidos.':
-  'Después del apoyo de la '+labels[difference>0?0:1].toLowerCase()+' pasa más tiempo hasta el siguiente. Repite el video y observa cómo preparas la otra hoja.')+' '+hint
+ renderAdvice()
+}
+function renderAdvice(){
+ const boat=val('boat')
+ const report=feedback(boat,sequence,analysis,val('firstSide'))
+ $('report').hidden=false
+ $('seenHeading').textContent=report.state==='steady'?'Lo que mantienes':'Lo que se ve'
+ for(const id of ['seen','check','drill'])$(id).textContent=report[id]
+ const source=new DOMParser().parseFromString(cues[boat][report.phase],'text/html').querySelector('a')
+ source.textContent='Ver técnica de '+(boat==='K1'?'kayak':'canoa')
+ $('source').replaceChildren(source)
+ $('rhythm').textContent=report.comparison?report.comparison+' Los lados se estiman por alternancia. Comprueba la primera palada.':report.seen
+ $('reviewClip').hidden=sequence.length<2||report.state==='limited'
+}
+$('reviewClip').onclick=()=>{
+ $('stroke').selectedIndex=0
+ reviewStroke(0)
+ repeatEnd=(sequence.at(-1).end+1)/analysis.fps
+ v.playbackRate=.5;v.play()
+ $('movie').scrollIntoView({block:'center'})
 }
 $('firstSide').onchange=labelStrokes
 $('stroke').onchange=()=>reviewStroke(+$('stroke').value)
@@ -638,6 +709,7 @@ function finish(){
  busy=false
  const kayak=val('boat')==='K1'
  sequence=analysis?(kayak?kayakRun(analysis.sweeps,analysis.fps):analysis.sweeps):[]
+ $('report').hidden=true;$('report').open=false
  $('series').hidden=true
  if(sequence.length<(kayak?2:1)){
   screen('setup')
@@ -645,8 +717,8 @@ function finish(){
   return
  }
  const {lines}=analysis
- if(kayak){
-  $('series').hidden=false;$('compare').hidden=sequence.length<5
+ {
+  $('series').hidden=sequence.length<2;$('compare').hidden=!kayak||sequence.length<5
   $('compare').open=false;$('firstSide').value='';$('stroke').replaceChildren();labelStrokes()
  }
  const index=kayak?0:sequence.findIndex(x=>x.start>0&&x.end<lines.length-1&&lines[x.v])
@@ -672,7 +744,7 @@ $('advance').onclick=()=>{
   v.pause()
   if(step&&v.currentTime<=moments[step-1].t){$('caveat').textContent='Avanza un poco más allá del momento anterior.';return}
   moments[step]={t:v.currentTime,thumb:thumbnail()};moments.length=step+1
-  if(step===2){manual=false;selectMoment(0)}else{step++;explain()}
+  if(step===2){manual=false;renderAdvice();selectMoment(0)}else{step++;explain()}
  }else if(step<2)selectMoment(step+1)
  else{selectMoment(0);repeatEnd=moments[2].t+.18;v.playbackRate=.5;v.play()}
 }

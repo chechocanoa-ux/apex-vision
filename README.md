@@ -1,4 +1,4 @@
-# APEX Vision 0.4
+# APEX Vision 0.5
 
 ## Revisa una palada
 Abre index.html en Chrome y elige un video corto de lado. Elige canoa o kayak, indica hacia dónde avanza el bote y pulsa **Analizar mi palada**. Toca Entrada, Apoyo o Salida para ver dónde mirar. Desde Salida puedes repetir el movimiento a cámara lenta.
@@ -7,12 +7,19 @@ Si la pala queda oculta, pausa y guarda cada momento con la barra del video. En 
 
 La vista sencilla toma 30 muestras por segundo de reproducción. La entrada y la salida son aproximaciones basadas en el barrido de la pala. Para revisar los cuadros originales y ajustar la frecuencia usa **Modo entrenador**.
 
+## Ver mis consejos
+Después de revisar la palada abre **Ver mis consejos**. Reproduce la serie a cámara lenta para contrastar el mensaje con la imagen. Cada ficha propone una observación, una pregunta y una práctica. En una selección manual o si faltan datos, la ficha explica cómo grabar mejor. Los videos se quedan en el dispositivo.
+
+El cálculo local toma como referencia el paso estimado de la pértiga por la vertical. Exige al menos cuatro apoyos en C1 o cinco en K1, con lectura directa a diez grados o menos de la vertical y separaciones entre el 60 % y el 150 % de la mediana. En C1 se compara el tiempo entre apoyos y en K1 se compara cada apoyo con el de dos paladas después, suponiendo alternancia. Si la diferencia entre el ciclo más largo y el más corto cabe en dos muestras o el 10 % del promedio, el mensaje describe un ritmo parecido.
+
+La referencia de [Alacid (2009)](https://doi.org/10.47197/retos.v0i15.35001) contextualiza la observación del ritmo. Cada enlace de técnica lleva al segmento de la guía didáctica de su modalidad. Los márgenes y los ejercicios son propuestas del proyecto sin validación clínica ni deportiva. El programa no determina la causa del cambio de ritmo ni mide por sí solo la posición de las manos para generar estos consejos.
+
 ## Kayak de perfil · experimental
 Elige **Ver otra palada** para recorrer la serie continua más larga. Para comparar el ritmo, vuelve a la primera palada e indica de qué lado entra la hoja desde la perspectiva del palista. Si tienes dudas, deja el lado sin confirmar. La app supone que alternas izquierda y derecha dentro de la serie. Una palada omitida puede invertir las etiquetas.
 
 El detector busca una línea contrastada delante de los hombros. Admite hasta 0,3 segundos sin hombros visibles. Funciona mejor con una pala grande en la imagen y un fondo uniforme. El trazo representa un segmento estimado de la pértiga. Las posiciones de las muñecas se muestran en modo entrenador cuando MediaPipe las identifica. El inicio y el final son referencias visuales del barrido y pueden caer dentro o fuera del agua.
 
-La vista sencilla requiere dos barridos consecutivos. Con cinco o más permite comparar el tiempo medio desde cada apoyo hasta el siguiente del otro lado. Se usan cruces por la vertical como referencia. Se consideran intervalos de 0,38 a 0,85 segundos y se corta la serie si la duración de un ciclo cambia más del 18 % respecto al anterior. Se describe como parecido un desfase de hasta dos muestras. Estos límites son heurísticos y pueden excluir salidas o cambios de ritmo. El resultado no mide fuerza, eficacia ni equilibrio muscular.
+La vista sencilla requiere dos barridos consecutivos. Con cinco o más compara pares consecutivos de intervalos entre apoyos sin reutilizar intervalos. Se usan cruces por la vertical como referencia. Se consideran intervalos de 0,38 a 0,85 segundos y se corta la serie si la duración de un ciclo cambia más del 18 % respecto al anterior. Solo se destaca una diferencia si todos los pares completos difieren en el mismo sentido por más de dos muestras y más de 1/15 de segundo. Estos límites son heurísticos y pueden excluir salidas o cambios de ritmo. El resultado no mide fuerza, eficacia ni equilibrio muscular.
 
 ## Modo entrenador
 Herramienta experimental independiente para un palista en C1 o K1. Abre index.html en Chrome, selecciona un MP4 H.264, ajusta FPS y pulsa Detectar pose. La primera ejecución descarga la biblioteca MediaPipe desde jsDelivr y el modelo de Google. El vídeo se procesa localmente. Cada imagen se estima por separado. Para revisión manual, oculta la pose, selecciona fase, lado de paleo y medida, toca los puntos y pulsa Registrar. El CSV de la interfaz recoge los registros manuales. Descárgalo antes de cerrar.
@@ -49,6 +56,7 @@ Tras ejecutar pose.py, utiliza el mismo vídeo original sin metadatos de rotaci�
 node scan.cjs video.mp4 resultado.csv izquierda > pala.csv
 node scan.cjs kayak.mp4 kayak.csv izquierda K1 > pala-kayak.csv
 node test_paddle.js
+node test_feedback.js
 ```
 El navegador usa MediaPipe por imagen. La línea de comandos usa las muñecas en C1 y los hombros en K1 de pose.py con seguimiento temporal. Los resultados pueden diferir. El código de paddle.js está incluido también en index.html para abrirlo sin servidor. Las pruebas verifican que ambos coincidan.
 
