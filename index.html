@@ -1,4 +1,4 @@
-<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>APEX Vision 1.1 · Técnica de canoa y kayak</title>
+<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>APEX Vision 1.2 · Técnica de canoa y kayak</title>
 <style>
 *{box-sizing:border-box}body{background:#091824;color:#e3eff9;font:16px/1.5 system-ui;margin:auto;padding:3vw;max-width:1240px}h1{letter-spacing:-1px;margin:0}b,a,output{color:#54e7ce}small{color:#aec1d0}main{display:grid;grid-template-columns:1.85fr 1fr;gap:18px;margin:22px 0}section,details{padding:18px;background:#112938;border-radius:16px}button,select,label{background:#23475a;color:white;border:0;padding:10px;border-radius:7px;margin:3px;cursor:pointer;font:inherit}label,button.primary{background:#c3f369;color:#092431;font-weight:bold;display:inline-block}canvas{width:100%;display:block;touch-action:none;cursor:crosshair;border-radius:8px}input[type=range]{width:100%;accent-color:#54e7ce}input[type=number]{width:65px;padding:6px}h2{margin:4px 0;font-size:19px}output{display:block;font-size:21px;margin:14px 0}summary{cursor:pointer}li{margin-bottom:15px}#log{max-height:240px;overflow:auto} @media(max-width:820px){main{display:block}section{margin-bottom:10px}}@media print{button,label,input,video,details{display:none}#log{max-height:none}}
 #studio{margin:14px auto;background:#0d3140;max-width:600px;overflow-wrap:anywhere}
@@ -12,14 +12,14 @@
 #sheet{display:none}
 @media print{
  @page{size:A4;margin:12mm}
- body.printStory{padding:0;background:white;color:#123247;font:11pt/1.35 Arial;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body.printStory{padding:0;background:white;color:#123247;font:10.5pt/1.28 Arial;print-color-adjust:exact;-webkit-print-color-adjust:exact}
  body.printStory > :not(#sheet){display:none!important}
  body.printStory #sheet{display:block;overflow-wrap:anywhere}
  #sheet h1{font-size:21pt;background:#092333;color:white;padding:12px}
- #sheet h2{font-size:14pt;color:#00665d;margin:12px 0 3px}
+ #sheet h2{font-size:13pt;color:#00665d;margin:12px 0 3px}
  #sheet p{margin:4px 0}
  #sheet article{display:flex;align-items:center;gap:14px;border-bottom:1px solid #bed0d8;padding:6px 0;break-inside:avoid}
- #sheet img{width:78mm;height:41mm;object-fit:contain;background:#092333}
+ #sheet img{width:76mm;height:40mm;object-fit:contain;background:#092333}
  #sheet a{color:#00665d}
  #sheet footer{font-size:9pt;margin-top:12px;border-top:1px solid #bed0d8;padding:8px 0}
 }
@@ -92,6 +92,15 @@ body:not(.simple) #easy{display:none}
 #attempts,#votes{display:flex;gap:4px;flex-wrap:wrap}
 #practice button{flex:1;margin:4px 0;padding:5px;font-size:14px}
 #practice #replayPart{width:100%;margin:12px 0}
+.angleSketch{display:flex;background:#e4f3f4;border-radius:9px;margin:8px 0;break-inside:avoid}
+.angleSketch div{width:33.33%;padding:8px 1px;text-align:center;color:#082836;font:bold clamp(11px,3vw,14px)/1.25 Arial}
+.angleSketch svg{display:block;margin:auto;width:100%;max-width:126px;height:auto}
+#phaseReading{margin:12px 0;background:#0d3140;text-align:left;padding:12px}
+#phaseReading summary,#phaseReading strong{color:#75f5d7;cursor:pointer}
+#phaseReading p{font-size:15px;margin:10px 0}
+#planCard{margin:12px 0;padding:14px;background:#133845;border-left:3px solid #bcff75;border-radius:9px}
+#planCard p{margin:3px 0 14px}
+#planCard #usePlan{width:100%;background:#bcff75;color:#092431;font-weight:700;padding:10px}
 #practice #exercise{padding:10px;margin-top:12px}
 #verdict{color:#ffea8f}
 #learn,#referencePanel{max-width:600px;margin:16px auto;background:#0e2a39;padding:14px;border-radius:16px}
@@ -166,8 +175,11 @@ body:not(.simple) #easy{display:none}
 <div id="measures"></div>
 <div id="pathOptions" hidden>
 <label for="pathPoint">Seguir en la imagen</label>
-<select id="pathPoint"><option value="center">Centro del tramo de pértiga detectado</option><option value="tip">Punta de la hoja · marcar a mano</option><option value="water">Contacto con el agua · marcar a mano</option></select>
+<select id="pathPoint"><option value="high">Mano superior · seguimiento y corrección</option><option selected value="center">Centro del tramo de pértiga detectado</option><option value="tip">Punta de la hoja · marcar a mano</option><option value="water">Contacto con el agua · marcar a mano</option></select>
 <small id="pathExplain"></small>
+<div id="handReview" hidden><p id="handCount"></p>
+<button id="handGap">Ir al siguiente cuadro sin marca</button>
+<small>Si ves la mano superior, toca la imagen para marcarla. Si está oculta, pasa al siguiente cuadro.</small></div>
 </div>
 <div id="coaching" hidden>
 <select id="issue" aria-label="Gesto para revisar"></select>
@@ -213,6 +225,7 @@ body:not(.simple) #easy{display:none}
 <h2 id="titleStep"></h2>
 <div id="tips" aria-live="polite"></div>
 <div id="cards"></div>
+<details id="phaseReading" hidden><summary id="phaseHeading"></summary><div id="phaseContent"></div></details>
 <button id="advance" class="primary">Siguiente</button>
 <small id="caveat"></small>
 <details id="studio" hidden>
@@ -224,7 +237,7 @@ body:not(.simple) #easy{display:none}
 <p id="focusText"></p>
 <input id="strength" aria-label="Punto fuerte" placeholder="Qué mantener (informe)" maxlength="110">
 <input id="workOn" aria-label="Consigna" placeholder="Consigna para la próxima serie" maxlength="84">
-<small>El PDF incluye las notas de los tres cuadros. El video es vertical, sin audio. Vuelve a generar después de hacer cambios.</small>
+<small>El PDF incluye tus tres cuadros, sus notas y una guía de las fases y los músculos. El video es vertical, sin audio. Vuelve a generar después de hacer cambios.</small>
 <button class="primary" id="makeClip">Crear video corto</button>
 <button id="makeSheet">Imprimir o guardar PDF</button>
 <p id="progressClip" role="status"></p>
@@ -264,7 +277,7 @@ body:not(.simple) #easy{display:none}
 <details><summary>Referencias y límites</summary><div id="evidence"></div></details>
 </details>
 <details id="practice" hidden>
-<summary>Revisar errores frecuentes</summary>
+<summary>Revisar errores frecuentes y plan de mejora</summary>
 <label for="topic">¿Qué quieres observar?</label>
 <select id="topic"></select>
 <strong id="question"></strong>
@@ -275,6 +288,7 @@ body:not(.simple) #easy{display:none}
 <button id="replayPart">Ver el gesto en cámara lenta</button>
 <div id="votes"><button data-vote="yes">Sí</button><button data-vote="no">No</button><button data-vote="hidden">No se ve</button></div>
 <div aria-live="polite"><p id="tally"></p><strong id="verdict"></strong></div>
+<div id="planCard"><b>Por qué mirarlo</b><p id="whyMotion"></p><b>Qué hacer ahora</b><p id="nextMotion"></p><b>Cómo comprobarlo</b><p id="againMotion"></p><button id="usePlan">Llevar al video y al informe</button></div>
 <details id="exercise"><summary>Ejercicio y comprobación</summary>
 <p id="tryIt"></p><b>En tu próxima grabación</b><p id="verify"></p></details>
 <small id="guideLink"></small>
@@ -916,7 +930,92 @@ function thumbnail(){
  t.getContext('2d').drawImage(v,0,0,t.width,t.height)
  return t.toDataURL('image/jpeg',.86)
 }
+const phaseGuide={
+ C1:[
+  ['La hoja toca el agua por delante de la cadera y empieza a entrar.',
+   'Ataque aéreo · Antes del contacto, alcanza desde la cadera, con el brazo inferior largo y el superior semiflexionado por encima de la cabeza. El modelo describe 40–45° de flexión del tronco y 25–30° de giro.',
+   'Ataque acuático · Sigue la hoja hasta que se sumerja por completo. El tronco aumenta su flexión a 45–50°. Observa si conservas los apoyos mientras bajan los brazos.',
+   'El deltoides y el trapecio ayudan a colocar los brazos. El tríceps mantiene largo el brazo inferior. Los músculos posteriores del muslo y de la espalda controlan la inclinación.'],
+  ['Con la hoja sumergida, el cuerpo acompaña el tirón. APEX usa el paso por la vertical como referencia.',
+   'Tracción inicial · Pala a 90° del agua. El brazo de abajo sigue largo y cerca del agua. La mano superior permanece alta. Observa cómo empieza a levantarse el tronco al deshacer el giro.',
+   'Tracción intermedia · Pala a 120–130° del agua. El brazo inferior empieza a doblarse y pasa detrás de la rodilla delantera. La cadera gira y avanza. Compara su posición con una marca del casco.',
+   'El dorsal ancho ayuda al tirón y los extensores de la espalda levantan el tronco. Cuádriceps e isquiotibiales coordinan las piernas para transmitir el esfuerzo a través del pie delantero y la rodilla.'],
+  ['La hoja empieza a subir, deja el agua y vuelve hacia delante.',
+   'Tracción final y extracción · Los brazos descienden y el tronco se incorpora. El modelo describe la pala a 135–140° del agua, el codo inferior cerca de 130° y la mano superior hacia la altura del esternón. Distingue el inicio de la subida del último contacto.',
+   'Recobro · Con la hoja libre, lleva la pala hacia delante cerca del eje del bote. El texto describe el codo de tracción a 110–120°. Observa si el retorno es fluido y si hubo una corrección de rumbo.',
+   'Los flexores del codo ayudan a recoger el brazo. Al volver, afloja el esfuerzo del tirón mientras los hombros guían la pala.']
+ ],
+ K1:[
+  ['La hoja del lado activo toca el agua por delante de la cadera y se sumerge.',
+   'Alcance · Gira el tronco para llevar el hombro de tracción hacia delante. Mantén el brazo largo sin bloquear el codo. Localiza el primer contacto respecto al pie y a la cadera.',
+   'Inmersión · Compara el ángulo del codo inferior al tocar el agua y al cubrirse la hoja. Si el codo se cierra antes, revisa si acortas el alcance.',
+   'Los oblicuos del abdomen ayudan a girar el tronco. El deltoides coloca el brazo y el tríceps contribuye a mantener el codo extendido.'],
+  ['La hoja está sumergida y el giro del cuerpo acompaña el tirón.',
+   'Impulso · Observa cómo se extiende la pierna del lado activo al presionar el reposapiés y cómo acompañan la pelvis y el tronco. Mira el paso de la pértiga por la vertical en la vista lateral.',
+   'Coordinación · Compara la mano de empuje con los ojos en ese momento y revisa cuánto se ha doblado el codo de abajo. Usa varias paladas del mismo lado.',
+   'El cuádriceps ayuda a extender la rodilla. Los oblicuos coordinan el giro y el dorsal ancho contribuye al tirón.'],
+  ['La hoja sube y queda libre mientras preparas la entrada del otro lado.',
+   'Extracción · Busca cuándo empieza a subir la hoja respecto a la cadera. Mira si la mano de tracción ya se fue muy atrás y compara el ángulo del codo en ese instante.',
+   'Cambio de lado · Sigue la hoja hasta que salga por completo. Comprueba si el retorno permite enlazar la entrada contraria sin una pausa visible.',
+   'Los flexores del codo y los músculos del hombro ayudan a recoger el brazo. El tronco prepara el giro hacia el otro lado.']
+ ]
+}
+function angleSketch(parent){
+ const box=document.createElement('div')
+ box.className='angleSketch'
+ for(const [name,angle] of [['Inicio',90],['Intermedia',125],['Extracción',138]]){
+  const card=document.createElement('div'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  svg.setAttribute('viewBox','0 0 150 78')
+  svg.setAttribute('aria-hidden','true')
+  const a=angle*Math.PI/180
+  function line(x,y,u,v,color,w,dash='none'){
+   const l=document.createElementNS(svg.namespaceURI,'line')
+   for(const [key,val] of Object.entries({x1:x,y1:y,x2:u,y2:v,stroke:color,'stroke-width':w,'stroke-dasharray':dash}))l.setAttribute(key,val)
+   svg.append(l)
+  }
+  line(5,67,145,67,'#1292be',3)
+  line(76,67,76,4,'#79909b',2,'4 4')
+  line(76,67,76+61*Math.cos(a),67-61*Math.sin(a),'#006c55',6)
+  card.append(name,svg,'Agua '+angle+'°',document.createElement('br'),'APEX '+(angle-90)+'°')
+  box.append(card)
+ }
+ parent.append(box)
+}
+function phaseReading(boat,i,parent){
+ const [meaning,first,second,muscles]=phaseGuide[boat][i]
+ const row=(title,body)=>{
+  const p=document.createElement('p'),label=document.createElement('strong')
+  label.textContent=title;p.append(label,body);parent.append(p)
+ }
+ row('',meaning)
+ for(const line of [first,second]){
+  const [name,text]=line.split(' · ')
+  row(name+' · ',text)
+ }
+ row('Músculos en acción · ',muscles)
+}
+function guideNote(boat){
+ return boat==='C1'?
+ 'Narciso Suárez Amador, Advances in canoe technique from Sydney to London, pp. 274–277, figs. 4–18. Referencias descriptivas de canoa. La vista lateral no permite comprobar el giro del tronco ni medir fuerza o activación muscular.':
+ 'Guía de observación para kayak. Compara el mismo lado y ritmo. La vista lateral no permite medir fuerza, giro real ni activación muscular. Los rangos de canoa no se aplican al kayak.'
+}
+const baseCanoe='Antes de empezar, busca una base estable entre el pie delantero, la rodilla de apoyo y el pie trasero. Observa si los hombros están equilibrados y las caderas orientadas hacia delante.'
+const angleGuide='Con el agua horizontal, 90° respecto al agua equivale a 0° en APEX. Después de la vertical, 120–130° equivale a 30–40° y 135–140° a 45–50° desde la vertical. APEX muestra la inclinación sin indicar hacia qué lado. Confirma la fase antes de comparar.'
+
 function explain(){
+ const guide=$('phaseReading')
+ guide.hidden=step<0
+ if(step>=0){
+  const kind=val('boat'),body=$('phaseContent')
+  $('phaseHeading').textContent=steps[step]+' · Qué observar y qué músculos intervienen'
+  body.replaceChildren()
+  phaseReading(kind,step,body)
+  if(kind==='C1'){
+   const note=document.createElement('p');note.textContent=step===0?baseCanoe:angleGuide;body.append(note)
+   if(step>0)angleSketch(body)
+  }
+  const source=document.createElement('small');source.textContent=guideNote(kind);body.append(source)
+ }
  const boat=val('boat')
  $('kindText').textContent=(boat==='C1'?'Canoa':'Kayak')+'   /   '+steps[step]
  $('titleStep').textContent=advice[boat][step]
@@ -1245,6 +1344,104 @@ function mirrorStroke(){
  if(h!==canvas.height)canvas.height=h
  canvas.getContext('2d').drawImage(c,0,0,canvas.width,h)
 }
+// Review prompts are coaching hypotheses, not validated diagnostic thresholds.
+const rationale={
+ C1:[
+  'Seguir la empuñadura ayuda a distinguir el avance de la mano de una bajada anticipada durante el apoyo.',
+  'El momento en que el tronco vuelve a subir permite revisar cómo coordinas el tirón con la salida de la hoja.',
+  'Comparar la cadera con el casco ayuda a separar el alcance del tronco de un desplazamiento hacia popa. El video no mide la fuerza de las piernas.',
+  'Separar la extracción del retorno ayuda a evitar que la hoja vuelva hacia delante aún sumergida. Ten en cuenta las maniobras de dirección.'
+ ],
+ K1:[
+  'Comparar la inmersión con la flexión del codo ayuda a revisar si acortas el alcance antes de apoyar la hoja.',
+  'La altura de la mano ayuda a revisar cómo orientas la pértiga al empujar. Depende también del agarre y de tu postura.',
+  'El momento en que empieza a subir la hoja ayuda a comprobar si prolongas el tirón y retrasas el paso al otro lado.'
+ ]
+}
+function actionPlan(boat,index,counts){
+ const {seen,yes,hidden,repeated}=counts
+ const topic=practiceTopics[boat][index]
+ const summary=seen?'Marcaste «Sí» en '+yes+' de '+seen+' paladas visibles.':'Aún no hay paladas visibles evaluadas.'
+ const excluded=hidden?' Sin visibilidad: '+hidden+'.':''
+ const next=repeated?topic[5]:seen<3?
+  'Revisa al menos tres paladas visibles del mismo lado y a ritmo similar. Si la toma es corta, graba otra serie.':
+  'El gesto no se repite lo suficiente en esta revisión. Mantén tu técnica y compara otra serie antes de cambiarla.'
+ return {summary:summary+excluded,why:rationale[boat][index],next,check:topic[6],repeated}
+}
+// Require both wrists or a single wrist near the upper end of a detected shaft.
+function highWrist(arms,axis,width){
+ const hands=(arms||[]).map(a=>a?.[0]).filter(Boolean).sort((a,b)=>a[1]-b[1])
+ if(!hands.length)return null
+ const [high,low]=hands
+ if(low&&low[1]-high[1]<width*.015)return null
+ if(!axis)return low?high:null
+ const [a,b]=axis
+ const span=Math.hypot(b[0]-a[0],b[1]-a[1])
+ if(span<width*.035||Math.hypot(high[0]-a[0],high[1]-a[1])>span*.32)return null
+ return high
+}
+function connectWrist(prev,point,width,fps){
+ if(!prev||point.i!==prev.i+1)return false
+ return Math.hypot(point.q[0]-prev.q[0],point.q[1]-prev.q[1])<=width*1.15/fps
+}
+if(typeof module!=='undefined')module.exports={actionPlan,highWrist,connectWrist,rationale}
+function wristPath(t){
+ const fps=sampleRate(),key=timeKey(t)
+ const selected=!manual&&moments.length===3&&key>=timeKey(moments[0].t)&&key<=timeKey(moments[2].t)
+ const sweep=analysis?.sweeps?.find(s=>s.start<=t*fps&&t*fps<s.end+1)
+ const start=selected?moments[0].t:sweep?sweep.start/fps:Math.max(0,t-.6)
+ const end=selected?moments[2].t:sweep?(sweep.end+.25)/fps:t+.6
+ const from=timeKey(start),to=timeKey(end),points=new Map()
+ if(analysis?.poses){
+  for(let i=Math.max(0,Math.floor(start*fps)-1);i<=Math.min(analysis.poses.length-1,Math.ceil(end*fps));i++){
+   const k=timeKey((i+.25)/fps)
+   if(k<from||k>to)continue
+   const seg=analysis.lines[i]
+   const axis=seg?[seg.a,seg.b].map(p=>p.map(x=>x*c.width/analysis.width)):null
+   const q=highWrist(analysis.poses[i],axis,c.width)
+   if(q)points.set(k,q)
+  }
+ }
+ if(selected)for(const m of moments)if(m.points&&'high' in m.points)points.set(timeKey(m.t),m.points.high)
+ for(const [k,obj] of marks)if(k>=from&&k<=to&&'high' in obj)points.set(k,obj.high)
+ const result=[]
+ for(const [k,q] of [...points].sort(([a],[b])=>a-b)){
+  if(!q)continue
+  const point={k,q,i:nFrame(k/1e6+.000001)}
+  const prev=result.at(-1)
+  if(connectWrist(prev,point,c.width,fps)&&k-prev.k<1500000/fps)point.from=prev.q
+  result.push(point)
+ }
+ return result
+}
+function handGaps(path){
+ const first=nFrame(moments[0].t),last=nFrame(moments[2].t)
+ const covered=new Set(path.map(p=>p.k)),missing=[]
+ for(let i=first;i<=last;i++)if(!covered.has(Math.round(frameStart(i)*1e6)))missing.push(i)
+ return {missing,total:last-first+1}
+}
+$('handGap').onclick=()=>{
+ if(manual||moments.length!==3||v.seeking)return
+ const {missing}=handGaps(wristPath(moments[1].t))
+ if(!missing.length)return
+ const target=missing.find(i=>i>nFrame(v.currentTime))??missing[0]
+ $('landmark').value='high';$('editor').open=true
+ jump(seconds(target));c.scrollIntoView({block:'nearest'})
+}
+function drawWrist(g,path,key,unit){
+ g.save()
+ g.setLineDash([]);g.strokeStyle=g.fillStyle='#41edff';g.lineWidth=3*unit
+ for(const point of path){
+  if(point.k>key)break
+  if(point.from){g.beginPath();g.moveTo(...point.from);g.lineTo(...point.q);g.stroke()}
+  g.beginPath();g.arc(...point.q,(key===point.k?5:2.5)*unit,0,Math.PI*2);g.fill()
+ }
+ g.restore()
+}
+function currentPlan(index){
+ const boat=val('boat'),group=practiceGroup(sequence.length||1,practiceIndex,boat==='K1')
+ return actionPlan(boat,index,practiceCount(group.map(i=>observations[index]?.[i])))
+}
 let observations={},practiceIndex=0
 function reviewTopic(){
  return practiceTopics[val('boat')][Number(val('topic'))||0]
@@ -1288,10 +1485,23 @@ function renderPractice(){
   !seen&&!hidden?'Reproduce el gesto y elige una respuesta.':
   seen<3?'Faltan paladas visibles para saber si se repite.':
   seen+hidden<group.length?'Continúa con las paladas pendientes.':'No se confirma un patrón repetido en este grupo.'
- $('exercise').open=repeated
+ const plan=currentPlan(val('topic'))
+ $('whyMotion').textContent=plan.why
+ $('nextMotion').textContent=plan.next
+ $('againMotion').textContent=plan.check
+ $('exercise').hidden=repeated
+ $('exercise').open=false
+ $('focusChoice').value=val('topic')
+ $('focusChoice').onchange()
  const link=new DOMParser().parseFromString(cues[val('boat')][phase],'text/html').querySelector('a')
  link.textContent='Ver guía técnica · '+phase.toLowerCase()
  $('guideLink').replaceChildren(link)
+}
+$('usePlan').onclick=()=>{
+ $('focusChoice').value=val('topic')
+ $('focusChoice').onchange()
+ $('studio').open=true
+ $('studio').scrollIntoView({block:'start'})
 }
 $('practice').ontoggle=()=>{
  if($('practice').open&&moments.length===3&&!manual){
@@ -1776,7 +1986,19 @@ function drawPlayer(){
  }
  if(axis){line(...axis,yellow);line(axis[0],[axis[0][0],axis[1][1]],white,true)}
  if(p.low)line(p.low,p.tip||p.water,yellow,true)
- if(layer==='path'){
+ const handMode=layer==='path'&&val('pathPoint')==='high'
+ $('handReview').hidden=!handMode||manual||moments.length!==3
+ if(handMode){
+  const path=wristPath(v.currentTime)
+  if(!$('handReview').hidden){
+   const inside=key>=timeKey(moments[0].t)&&key<=timeKey(moments[2].t)
+   const {missing,total}=handGaps(inside?path:wristPath(moments[1].t))
+   $('handCount').textContent='Palada seleccionada · '+(total-missing.length)+' de '+total+' cuadros con marca.'+(times.length?'':' Recuento aproximado.')
+   $('handGap').disabled=!missing.length
+  }
+  drawWrist(ctx,path,key,unit)
+  $('pathExplain').textContent=(path.length?'Celeste · mano superior hasta este cuadro. Los cortes indican datos ausentes o saltos. La cámara afecta al recorrido.':'Sin puntos fiables. Analiza el video o marca la mano superior.')+' Para corregir, abre «Marcar o corregir puntos».'
+ }else if(layer==='path'){
   const mode=val('pathPoint'),auto=mode==='center',points=[]
   if(auto&&analysis){
    const i=Math.floor(v.currentTime*analysis.fps)
@@ -1798,8 +2020,8 @@ function drawPlayer(){
   $('pathExplain').textContent=auto?(points.length?'Centro del tramo visible en esta palada. No indica la punta sumergida.':'Sin barrido detectado aquí. Analiza la palada o marca la punta a mano.'):'Marca el mismo punto en cuadros sucesivos. Se muestran 0,75 s antes y después.'
   $('pathExplain').textContent+=' Verde antes, amarillo después. El movimiento de cámara afecta al trazo.'
  }
- for(const [name,q] of Object.entries(p))if(q&&(layer!=='path'||['tip','water','high','low'].includes(name)||$('editor').open))dot(q,name==='tip'||name==='water'?yellow:white)
- if($('editor').open)dot(p[val('landmark')],pink,7)
+ for(const [name,q] of Object.entries(p))if(q&&!(handMode&&name==='high')&&(layer!=='path'||['tip','water','high','low'].includes(name)||$('editor').open))dot(q,name==='tip'||name==='water'?yellow:white)
+ if($('editor').open&&!(handMode&&val('landmark')==='high'))dot(p[val('landmark')],pink,7)
  const badges=[['Tronco',r.trunk,mint],['Pala',r.shaft,yellow]].filter(([,n])=>n!=null)
  const font=Math.round(c.width/29)
  ctx.font='bold '+font+'px system-ui'
@@ -1881,7 +2103,8 @@ $('editor').ontoggle=()=>{
 }
 $('landmark').onchange=draw
 $('pathPoint').onchange=()=>{
- if(val('pathPoint')!=='center'){
+ if(val('pathPoint')==='high')$('landmark').value='high'
+ else if(val('pathPoint')!=='center'){
   $('editor').open=true;$('landmark').value=val('pathPoint');v.pause()
  }
  draw()
@@ -1924,7 +2147,7 @@ function openStory(){
  $('studio').hidden=false
  const topics=practiceTopics[val('boat')]
  $('focusChoice').replaceChildren(...topics.map(([name],i)=>new Option(name,i)))
- $('focusChoice').onchange=()=>{$('focusText').textContent=topics[val('focusChoice')][3]}
+ $('focusChoice').onchange=()=>{$('focusText').textContent=topics[val('focusChoice')][3]+' '+currentPlan(val('focusChoice')).summary}
  $('focusChoice').onchange()
 }
 function storySnapshot(){
@@ -1937,14 +2160,18 @@ function storySnapshot(){
   return {t,p,axis,metrics,origin,note:frameNotes.get(timeKey(t))||'',hint:hints[boat][i]}
  })
  const trail=[...marks].filter(([k,obj])=>obj.tip&&k>=timeKey(frames[0].t)&&k<=timeKey(frames[2].t)).sort(([a],[b])=>a-b)
- return {boat,topic,info,frames,trail,width:c.width,height:c.height}
+ return {boat,topic,info,frames,trail,hand:wristPath(frames[1].t),plan:currentPlan(val('focusChoice')),width:c.width,height:c.height}
 }
 function storyPhoto(movie,data,f,annotate){
  const pic=document.createElement('canvas'),g=pic.getContext('2d')
  const scale=Math.min(1,960/Math.max(data.width,data.height))
  pic.width=data.width*scale;pic.height=data.height*scale
  g.scale(scale,scale);g.drawImage(movie,0,0,data.width,data.height)
- if(!annotate)return pic
+ const key=timeKey(f.t)
+ if(!annotate){
+  drawWrist(g,data.hand,key,Math.max(data.width,data.height)/620)
+  return pic
+ }
  const unit=Math.max(data.width,data.height)/620
  g.lineCap='round';g.shadowBlur=3*unit;g.shadowColor='#001421'
  const dot=(q,color)=>{
@@ -1962,6 +2189,7 @@ function storyPhoto(movie,data,f,annotate){
  link(p.low,p.tip||p.water,'#ceff47')
  for(const [k,obj] of data.trail)if(k<=timeKey(f.t))dot(obj.tip,'#ff96cc')
  dot(p.water,'#55ceff')
+ drawWrist(g,data.hand,key,unit)
  return pic
 }
 function printStory(data){
@@ -1980,19 +2208,41 @@ function printStory(data){
   add('strong','0'+(i+1)+'   '+steps[i]+'   ·   '+t.toFixed(3)+' s',cell)
   add('p',origin,cell)
   add('p',metrics.join('  ·  ')||'Sin ángulos medibles',cell)
-  add('p',note?'Nota · '+note:hint,cell)
+  add('p',phaseGuide[boat][i][0],cell)
+  if(note)add('p','Nota · '+note,cell)
  })
  add('p','Ángulos en 2D. Tronco y pala desde la vertical (0°). Articulaciones en extensión completa (180°). Solo se incluyen medidas disponibles.')
+ if(data.hand.length)add('p','Celeste · mano superior en pantalla. Los cortes indican falta de datos o saltos. La cámara influye en el trazo.')
  if(data.trail.length)add('p','Rosa · posiciones marcadas de la punta hasta cada momento. La cámara influye en el recorrido.')
  if(strength){add('h2','Qué mantener');add('p',strength)}
  add('h2','Qué revisar · '+steps[topic[2]])
- add('p',topic[3]+' '+topic[4])
+ add('p',topic[3]+' '+data.plan.summary)
+ add('p',data.plan.why)
  add('h2','En la próxima serie')
- add('p',goal||topic[5]);add('p',topic[6])
+ add('p',goal||data.plan.next);add('p',data.plan.check)
  const foot=add('footer','Las fases pueden ser aproximadas. Comprueba el contacto con el agua y compara varias paladas al mismo ritmo. La propuesta de práctica es orientativa. Los estudios no fijan un ángulo ideal para ti. ')
  add('a','Ritmo y técnica · Alacid',foot).href='https://doi.org/10.47197/retos.v0i15.35001'
  foot.append('   /   ')
  add('a',boat==='C1'?'Canoa y cadencia · caso':'Kayak · análisis 3D',foot).href=boat==='C1'?'https://doi.org/10.2478/v10078-011-0036-7':'https://eurjhm.com/index.php/eurjhm/article/download/258/475'
+ const guide=add('div','')
+ guide.style.breakBefore='page'
+ add('h1','APEX  /  '+boat+'    ·    Cómo leer tu palada',guide)
+ add('p',boat==='C1'?baseCanoe:'Sigue una sola hoja desde el primer contacto hasta que quede libre. Repite la revisión en el otro lado.',guide)
+ steps.forEach((step,i)=>{
+  add('h2','0'+(i+1)+'   /   '+step,guide)
+  phaseReading(boat,i,guide)
+ })
+ if(boat==='C1'){
+  add('h2','La misma pala, dos formas de medir',guide)
+  add('p',angleGuide,guide)
+  angleSketch(guide)
+  add('p','El tronco se estima con la línea cadera–hombro. Un solo cuadro de entrada no permite evaluar ambos ataques. Revisa los cuadros vecinos.',guide)
+ }else{
+  add('h2','Cómo comparar',guide)
+  add('p','Usa como referencia tus propias paladas a ritmo parecido. Un codo más cerrado da un ángulo menor. La vertical de la pala sirve para localizar un momento, no para identificar la fuerza máxima.',guide)
+  add('a','Lectura complementaria · análisis tridimensional de kayak',guide).href='https://eurjhm.com/index.php/eurjhm/article/download/258/475'
+ }
+ add('footer',guideNote(boat),guide)
  document.body.classList.add('printStory')
  window.print()
 }
@@ -2006,11 +2256,12 @@ function paintStory(data,pic,index,moving,finish){
  function lines(str,y){
   let line=''
   g.font='bold 26px Arial'
+  if(str.length>140)g.font='bold 22px Arial'
   for(const word of str.split(/\s+/)){
-   if(line&&g.measureText(line+' '+word).width>470){text(line,30,y,26);y+=31;line=''}
+   if(line&&g.measureText(line+' '+word).width>470){text(line,30,y,str.length>140?22:26);y+=str.length>140?25:31;line=''}
    line+= (line?' ':'')+word
   }
-  text(line,30,y,26)
+  text(line,30,y,str.length>140?22:26)
  }
  function photo(img,x,y,w,h){
   const s=Math.min(w/img.width,h/img.height)
@@ -2032,8 +2283,8 @@ function paintStory(data,pic,index,moving,finish){
   const h=540*pic.height/w
   g.drawImage(pic,x,0,w,pic.height,0,345-h/2,540,h)
  }else photo(pic,0,157,540,376)
- text(finish?'Para la próxima serie':moving?'Sigue la pala':'0'+(index+1)+'   /   '+steps[index],28,588,35,lime)
- lines(finish?goal||topic[3]:moving?'Observa el movimiento en cámara lenta.':frames[index].hint,634)
+ text(finish?'Para la próxima serie':moving&&data.hand.length?'Mano superior · celeste':moving?'Sigue la pala':'0'+(index+1)+'   /   '+steps[index],28,588,35,lime)
+ lines(finish?goal||(data.plan.repeated?topic[5]:topic[3]):moving?'Observa el movimiento en cámara lenta.':frames[index].hint,634)
  frames.forEach((f,i)=>{
   const x=22+i*168
   g.fillStyle='#153347';g.fillRect(x,772,158,100)

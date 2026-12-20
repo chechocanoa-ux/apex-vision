@@ -1,8 +1,14 @@
-# APEX Vision 1.1
+# APEX Vision 1.2
 
 [**Abrir la aplicación en GitHub Pages**](https://chechocanoa-ux.github.io/apex-vision/)
 
 Prueba un MP4 H.264 lateral de 5 a 10 segundos a velocidad normal. El video se procesa en tu dispositivo. El análisis automático necesita conexión para cargar el detector. No subas videos personales al repositorio. Para usar la interfaz descargada, abre index.html desde una copia local del proyecto.
+
+## Guía de fases y seguimiento
+
+- En cada momento abre **Qué observar y qué músculos intervienen**. La segunda página del informe reúne las tres explicaciones. Los ejemplos de inclinación de la pala presuponen agua horizontal y una vista lateral. Consulta [las notas de lectura](research/fases.md).
+- En trayectoria, selecciona **Mano superior**. La línea celeste sigue las posiciones en pantalla durante la palada. Las marcas manuales tienen prioridad. Los saltos grandes y cuadros sin punto cortan la línea. El recuento indica cobertura, no exactitud. Si hay huecos, pulsa **Ir al siguiente cuadro sin marca** y toca la mano solo cuando sea visible. La exportación incluye el recorrido disponible.
+- En **Revisar errores frecuentes y plan de mejora** responde para varias paladas del mismo lado. La regla práctica para sugerir un ejercicio exige al menos tres respuestas afirmativas que representen la mayoría de las visibles. Es una decisión de diseño, sin validación diagnóstica. En kayak verifica la alternancia. **Llevar al video y al informe** conserva el tema para exportar. La consigna escrita tiene prioridad en el cierre del video.
 
 ## Mi palada en 3 momentos
 
