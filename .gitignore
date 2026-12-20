@@ -1,0 +1,13 @@
+*.task
+*.mov
+*.MOV
+*.mp4
+*.MP4
+*.jpg
+*.jpeg
+*.png
+*.csv
+!research/Piraguismo.csv
+__pycache__/
+.venv/
+.env*
