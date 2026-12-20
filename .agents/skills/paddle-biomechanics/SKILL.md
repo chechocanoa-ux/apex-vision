@@ -11,3 +11,5 @@ Consulta Tecnica.html por modalidad y fase. Trata las transcripciones de YouTube
 En v0.2 usa pose.py según README para un único palista a frecuencia constante. Contrasta con marcas manuales usando los mismos puntos y lados. Documenta cobertura y discrepancias por separado. Consulta research/Piraguismo.csv y verifica el nivel de acceso antes de atribuir hallazgos.
 
 Consulta research/fases.md para las fichas por evento. No apliques criterios de va’a a otras modalidades.
+
+En C1 lateral, tras pose.py usa scan.cjs según README. Confirma FPS, proa y continuidad de lectura. Separa verticales candidatas de contacto y salida observados. Informa cuántos cuadros tienen ángulo y comprueba los cruces contra marcas manuales sin rellenar huecos. No usar el detector de C1 en K1.

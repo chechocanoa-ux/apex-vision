@@ -1,4 +1,4 @@
-# APEX Vision 0.2.1
+# APEX Vision 0.3
 Herramienta experimental independiente para un palista en C1 o K1. Abre index.html en Chrome, selecciona un MP4 H.264, ajusta FPS y pulsa Detectar pose. La primera ejecución descarga la biblioteca MediaPipe desde jsDelivr y el modelo de Google. El vídeo se procesa localmente. Cada imagen se estima por separado. Para revisión manual, oculta la pose, selecciona fase, lado de paleo y medida, toca los puntos y pulsa Registrar. El CSV de la interfaz recoge los registros manuales. Descárgalo antes de cerrar.
 
 ## Procesamiento completo
@@ -13,9 +13,26 @@ python pose.py video.mp4 --out resultado
 ```
 SHA256 de full.task probado: 5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1
 
-I/D son lados anatómicos inferidos. Pueden invertirse con la perspectiva. El motor Python usa seguimiento temporal y filtra presencia y visibilidad inferiores a 0,65. El navegador filtra visibilidad. Los resultados pueden diferir. Se estiman ángulos internos de muñeca-codo-hombro y codo-hombro-cadera en el plano de imagen. Las fases, la pala y el conteo por eventos aún son manuales. En K1 registra un evento por ciclo del mismo lado y verifica alternancia. No infieras correcciones de un ángulo aislado.
+I/D son lados anatómicos inferidos. Pueden invertirse con la perspectiva. El motor Python usa seguimiento temporal y filtra presencia y visibilidad inferiores a 0,65. El navegador filtra visibilidad. Los resultados pueden diferir. Se estiman ángulos internos de muñeca-codo-hombro y codo-hombro-cadera en el plano de imagen. El registro de eventos confirmados sigue siendo manual. En K1 registra un evento por ciclo del mismo lado y verifica alternancia. No infieras correcciones de un ángulo aislado.
 
 Bibliografía en research y Fuentes.html. Guía didáctica en Tecnica.html. La demo personal y las grabaciones se distribuyen fuera del repositorio.
 
 ## Ficha de fase
 Con el video pausado, elige la fase y el lado, escribe la observación y pulsa Señalar. Toca el video para colocar el número. Exporta el PNG antes de cambiar de cuadro. La ficha usa las observaciones del entrenador. Consulta [criterios por fase](research/fases.md).
+
+## 0.3 · Pértiga y fases en C1
+Para un solo palista de perfil, con ambas manos visibles y pértiga oscura sobre fondo contrastado. Usa un clip corto, a velocidad normal, cámara nivelada y frecuencia constante. En Chrome elige C1, FPS y dirección de la proa (independiente del lado de paleo). Pulsa **Analizar clip**. Revisa las verticales candidatas antes de registrar eventos. Exporta con **CSV de pala** antes de cambiar de archivo, dirección, modalidad o FPS. La lectura puede ser más lenta que la duración del clip. El panel está desactivado en K1 porque una pala doble requiere distinguir la hoja activa.
+
+El eje rojo aproxima el tramo entre manos. La vertical discontinua es la de la imagen. Un ángulo positivo significa extremo inferior hacia popa. Una celda angular vacía significa ausencia de lectura. El ángulo no indica fuerza, contacto ni orientación tridimensional. Una pértiga clara, una muñeca tapada, inversiones de lado, ruido de fondo o un palista lejano pueden producir errores.
+
+El algoritmo busca una franja oscura próxima a las dos muñecas. Acepta cruces hacia popa próximos a cero (hasta 10° en la muestra más cercana para cruces sin huecos), con muestras separadas como máximo unos 110 ms y un barrido anterior y posterior de al menos 15°. Separa verticales por más de 380 ms. Estima ataque y salida por proporciones temporales del barrido (primer 38 % antes de la vertical y último 24 % después de ella). Estima recobro entre barridos consecutivos. Son heurísticas experimentales sin validación externa. El inicio y fin del vídeo se pueden quedar sin fase. Puede haber fase aproximada aunque falte ángulo. Verifica visualmente entrada, hoja sumergida, extracción, posible J y hoja libre. El selector de fase de la ficha sigue siendo manual.
+
+### Línea de comandos
+Tras ejecutar pose.py, utiliza el mismo vídeo original sin metadatos de rotación y el CSV de postura. Requiere Node 18+ y FFmpeg. Cambia izquierda por derecha según la proa.
+```sh
+node scan.cjs video.mp4 resultado.csv izquierda > pala.csv
+node test_paddle.js
+```
+El navegador usa MediaPipe por imagen. La línea de comandos usa las muñecas de pose.py con seguimiento temporal. Los resultados pueden diferir. El código de paddle.js está incluido también en index.html para abrirlo sin servidor. Las pruebas verifican que ambos coincidan.
+
+Cuando faltan cuadros entre dos lecturas de signo opuesto, ambas a 20° o menos de la vertical y dentro de la ventana temporal, se estima el instante por interpolación lineal y se redondea al cuadro más cercano. Si el cuadro carece de lectura se etiqueta «Vertical interpolada» sin inventar un ángulo. El CSV usa índices desde cero. Una vertical con lectura es la muestra próxima al cruce, no una medición exacta de 0°. El detector requiere revisión en otros deportistas y condiciones.
