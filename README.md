@@ -1,8 +1,17 @@
-# APEX Vision 1.4
+# APEX Vision 1.5
 
 [**Abrir la aplicación en GitHub Pages**](https://chechocanoa-ux.github.io/apex-vision/)
 
 Prueba un MP4 H.264 lateral de 5 a 10 segundos a velocidad normal. El video se procesa en tu dispositivo. El análisis automático necesita conexión para cargar el detector. No subas videos personales al repositorio. Para usar la interfaz descargada, abre index.html desde una copia local del proyecto.
+
+## Comparar hasta 5 paladas
+
+Abre la comparación después de analizar el video. Pulsa un número para revisar el apoyo. C1 agrupa hasta cinco paladas seguidas. K1 separa índices pares e impares y presupone alternancia. Revisa que no falten paladas y que se vea el mismo lado. La selección manual de tres momentos sin detección genera una sola fila.
+
+- **Mano**. Compara la mano superior con la coronilla en C1 y los ojos en K1. Marca ambos puntos en el apoyo si faltan. La cadera se compara con el mismo detalle del casco en la entrada y el apoyo. Evita cambios de zoom o perspectiva.
+- **Manos y pala**. La comprobación geométrica contrasta las muñecas con la recta detectada. No es una probabilidad de acierto. Se omiten codos automáticos con segmentos muy cortos o desproporcionados y algunas medidas si las manos no coinciden con la pala. Las marcas de referencia o de manos ajustadas se identifican como manuales. En C1 normalmente hay que marcar la coronilla.
+- **Medir la salida**. Marca la primera subida y el primer cuadro con la hoja libre en cada palada. Si hay tres tiempos o más, se muestra su mediana. Si la mayor duración supera la mediana en más de dos cuadros se sugiere revisarla. La resolución, las maniobras de dirección y el ritmo pueden influir. Es una regla de revisión sin validación diagnóstica.
+- **Exportar**. Descarga el CSV o activa la página opcional del informe con la tabla y las imágenes. Los guiones indican mediciones sin confirmar. Las marcas se descartan al cambiar de video o analizarlo de nuevo.
 
 ## ¿Cuándo se sumerge la hoja?
 
