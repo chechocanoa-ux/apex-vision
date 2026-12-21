@@ -1,8 +1,14 @@
-# APEX Vision 1.3
+# APEX Vision 1.4
 
 [**Abrir la aplicación en GitHub Pages**](https://chechocanoa-ux.github.io/apex-vision/)
 
 Prueba un MP4 H.264 lateral de 5 a 10 segundos a velocidad normal. El video se procesa en tu dispositivo. El análisis automático necesita conexión para cargar el detector. No subas videos personales al repositorio. Para usar la interfaz descargada, abre index.html desde una copia local del proyecto.
+
+## ¿Cuándo se sumerge la hoja?
+
+Después de analizar una palada o de guardar los tres momentos manualmente, abre **¿Cuándo se sumerge la hoja?**. Pausa y avanza cuadro a cuadro. Marca el primer contacto, el primer cuadro con toda la hoja sumergida y la posición más próxima a la vertical. Selecciona otra opción si algún momento no se distingue. Pulsa una marca para volver a ella y reemplazarla. Borrar el contacto elimina la secuencia de entrada de esa palada.
+
+La revisión es manual y se mantiene al cambiar entre paladas de un análisis. Se pierde al volver a analizar o cambiar de archivo. El informe PDF recoge los intervalos disponibles. Entre el contacto y la inmersión, se compara la inclinación del tronco en C1 o el ángulo del codo inferior en K1 si se ven los puntos en ambos cuadros. Estas marcas son independientes de las tres imágenes principales. Usa una grabación a velocidad normal y comprueba los fps cuando aparezca el aviso. A 30 fps, un cuadro equivale a unos 33 ms. La vertical no identifica por sí sola el momento de máxima fuerza.
 
 ## Videos y comparación visual
 
