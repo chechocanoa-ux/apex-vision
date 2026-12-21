@@ -1,8 +1,14 @@
-# APEX Vision 1.2
+# APEX Vision 1.3
 
 [**Abrir la aplicación en GitHub Pages**](https://chechocanoa-ux.github.io/apex-vision/)
 
 Prueba un MP4 H.264 lateral de 5 a 10 segundos a velocidad normal. El video se procesa en tu dispositivo. El análisis automático necesita conexión para cargar el detector. No subas videos personales al repositorio. Para usar la interfaz descargada, abre index.html desde una copia local del proyecto.
+
+## Videos y comparación visual
+
+En **Biblioteca de técnica → Videos de YouTube** hay tres accesos por modalidad a los minutos aproximados de las transcripciones de técnica básica en español. La guía de cada fase y la segunda página del PDF enlazan esos mismos segmentos. La [serie de formación de la ICF](https://paddleworldwide.com/icf-performance-education-free-online-series) aporta sesiones sobre [velocidad de 200 m](https://paddleworldwide.com/how-train-your-athletes-paddle-faster) y [elección de pala en kayak juvenil](https://paddleworldwide.com/choosing-paddle-young-kayak-athletes). Los enlaces externos solo se abren al pulsarlos.
+
+En C1, pausa el reproductor en **Ángulos → Comparar este cuadro con el modelo de canoa**. Identifica la subfase a mano. Comprueba las dos manos para la pala y la cadera y el hombro para el tronco. El sentido del bote determina el signo. El comparador muestra la inclinación de la pala respecto al agua suponiendo una cámara nivelada. La cifra principal sigue indicando la desviación absoluta de la vertical. La diferencia con el modelo es descriptiva y depende del fotograma elegido y de la perspectiva.
 
 ## Guía de fases y seguimiento
 

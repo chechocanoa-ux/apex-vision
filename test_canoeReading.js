@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const vm=require('node:vm')
+const html=fs.readFileSync('index.html','utf8')
+const read=vm.runInNewContext('('+html.match(/function canoeReading[\s\S]*?\n}/)[0]+')')
+for(const dir of [1,-1]){
+ const arm=(x)=>({high:[100,0],low:[100+x*dir,100]})
+ assert.match(read(2,arm(4),dir),/92°.* 2° por encima/)
+ assert.match(read(2,arm(-4),dir),/88°.* 2° por debajo/)
+ assert.match(read(2,arm(0),dir),/90°.*Dentro/)
+ assert.match(read(3,arm(70),dir),/125°.*Dentro/)
+ assert.match(read(4,arm(100),dir),/135°.*Dentro/)
+ assert.match(read(0,{hip:[100,100],shoulder:[100-100*dir,0]},dir),/45°.*Dentro/)
+ assert.match(read(1,{},dir),/Marca/)
+ assert.match(read(4,{},dir),/Marca/)
+}
+console.log('OK canoeReading')
