@@ -1,8 +1,17 @@
-# APEX Vision 1.5
+# APEX Vision 1.6
 
 [**Abrir la aplicación en GitHub Pages**](https://chechocanoa-ux.github.io/apex-vision/)
 
 Prueba un MP4 H.264 lateral de 5 a 10 segundos a velocidad normal. El video se procesa en tu dispositivo. El análisis automático necesita conexión para cargar el detector. No subas videos personales al repositorio. Para usar la interfaz descargada, abre index.html desde una copia local del proyecto.
+
+## Tu resumen
+
+Después del análisis, revisa qué mantienes, un gesto para observar y una propuesta para la próxima serie. **Ver mi gesto** reproduce el tramo a media velocidad. **Comprobar gesto** permite responder Sí, No o No se ve en cada palada. En kayak comprueba que las paladas alternas correspondan al mismo lado.
+
+- **Para observar** plantea una pregunta. **Según las marcas** describe posiciones visibles en la imagen. Las marcas se pueden corregir.
+- **Según tu revisión** requiere al menos tres respuestas afirmativas y mayoría entre las paladas visibles. Es una regla práctica de la aplicación. Si la mano aparece a la altura de referencia o por encima en al menos tres apoyos medibles y en ninguno queda debajo, una revisión que señale repetidamente una mano baja pide volver a comprobar las marcas.
+- **Ver ejemplo y referencias** enlaza la guía de video en español con tiempos aproximados. Para C1 incluye páginas y figuras de Narciso Suárez Amador, *Advances in canoe technique from Sydney to London*, pp. 275–277. K1 usa su propia guía. El estudio de Alacid sirve de contexto para el ritmo. Los ejercicios son propuestas de APEX. Estas referencias no permiten deducir fuerza o activación muscular del video.
+- **Cambiar el foco de la revisión** cambia el tema del resumen, del PDF y del cierre del video. La consigna del entrenador tiene prioridad. Vuelve a generar los archivos tras modificar la evaluación.
 
 ## Comparar hasta 5 paladas
 
