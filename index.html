@@ -1,4 +1,4 @@
-<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>APEX Vision 1.6 · Técnica de canoa y kayak</title>
+<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>APEX Vision 1.7 beta · Técnica de canoa y kayak</title>
 <style>
 *{box-sizing:border-box}body{background:#091824;color:#e3eff9;font:16px/1.5 system-ui;margin:auto;padding:3vw;max-width:1240px}h1{letter-spacing:-1px;margin:0}b,a,output{color:#54e7ce}small{color:#aec1d0}main{display:grid;grid-template-columns:1.85fr 1fr;gap:18px;margin:22px 0}section,details{padding:18px;background:#112938;border-radius:16px}button,select,label{background:#23475a;color:white;border:0;padding:10px;border-radius:7px;margin:3px;cursor:pointer;font:inherit}label,button.primary{background:#c3f369;color:#092431;font-weight:bold;display:inline-block}canvas{width:100%;display:block;touch-action:none;cursor:crosshair;border-radius:8px}input[type=range]{width:100%;accent-color:#54e7ce}input[type=number]{width:65px;padding:6px}h2{margin:4px 0;font-size:19px}output{display:block;font-size:21px;margin:14px 0}summary{cursor:pointer}li{margin-bottom:15px}#log{max-height:240px;overflow:auto} @media(max-width:820px){main{display:block}section{margin-bottom:10px}}@media print{button,label,input,video,details{display:none}#log{max-height:none}}
 #groupReview{margin:12px auto;background:#0b2d3b;padding:12px;max-width:600px}
@@ -43,6 +43,15 @@
  #sheet a{color:#00665d}
  #sheet footer{font-size:9pt;margin-top:12px;border-top:1px solid #bed0d8;padding:8px 0}
 }
+#wideLabel{display:flex;gap:9px;align-items:center;margin-top:16px}
+#wideLabel input{width:20px;height:20px;flex-shrink:0}
+#betaInfo,#frontHelp{background:#143443;padding:14px;border-radius:12px;border-left:4px solid #f7c452;margin:10px 0}
+#betaInfo[hidden],#setup [hidden]{display:none!important}
+#pairFrames.blended{position:relative;overflow:hidden;border-radius:8px}
+#pairFrames.blended small{display:none}
+#pairFrames.blended #refVideo{position:absolute;inset:0;height:100%;background:transparent;opacity:var(--mix);transform:translate(var(--dx),var(--dy)) scale(var(--zoom))}
+#alignTools input{display:block;width:100%}
+#blend{width:auto}
 </style>
 <style>
 [hidden]{display:none!important}
@@ -177,6 +186,11 @@ body:not(.simple) #easy{display:none}
 #review{align-items:start}
 @media(min-width:781px){#review>div:first-child{min-width:0;position:sticky;top:8px;max-height:96vh;overflow:auto}}
 @media(max-width:450px){#views button,#transport button{font-size:12px}#tools{padding:6px 7px}#tools #stage{margin-inline:-7px}}
+#pairFrames.blended{position:relative;overflow:hidden;border-radius:8px}
+#pairFrames.blended small{display:none}
+#pairFrames.blended #refVideo{position:absolute;inset:0;height:100%;background:transparent;opacity:var(--mix);transform:translate(var(--dx),var(--dy)) scale(var(--zoom))}
+#alignTools input{display:block;width:100%}
+#blend{width:auto}
 </style>
 <body class="simple">
 <header><h1>APEX <b>Vision</b></h1><button id="switchView">Modo entrenador</button></header>
@@ -189,7 +203,7 @@ body:not(.simple) #easy{display:none}
 <circle cx="191" cy="35" r="12" fill="#55e7d6"/>
 <path d="M126 41l31 56m0 0 9 15" stroke="#c6ff77" stroke-width="5"/><path d="M157 97l9 15" stroke="#c6ff77" stroke-width="12"/>
 </svg>
-<h2>Descubre cómo remas</h2>
+<h2>Descubre cómo remas</h2><div class="kicker">1.7 · Beta pública</div>
 <p>Prueba con un MP4 de 5 a 10 segundos, grabado de lado y a velocidad normal. Asegúrate de que se vean las manos y toda la pala.</p>
 <button class="primary choose">Elegir video</button>
 <small>El video se queda en tu dispositivo. Necesitas conexión para cargar el detector.</small>
@@ -262,14 +276,20 @@ body:not(.simple) #easy{display:none}
 <div class="kicker">Tu grabación</div><h2>¿Cómo remas?</h2>
 <label for="kind">Embarcación</label>
 <select id="kind"><option value="C1">Canoa · una hoja</option><option value="K1">Kayak · dos hojas</option></select>
+<label for="cameraMode">¿Desde dónde te grabaron?</label>
+<select id="cameraMode"><option value="side">De lado</option><option value="front">De frente · revisión visual</option></select>
+<p id="frontHelp" hidden></p>
 <div id="orientation"><label for="heading">¿Hacia dónde apunta la punta del bote?</label>
 <select id="heading"><option value="1">← Hacia la izquierda</option><option value="-1">Hacia la derecha →</option></select></div>
+<label id="wideLabel"><input type="checkbox" id="wideSearch"> Buscar la pala en una zona más amplia</label>
+<small id="wideHelp">Prueba esta opción si faltan paladas o las manos quedan ocultas. Puede confundir otras líneas con la pala.</small>
 <p id="how">Buscaremos tres momentos para revisar una palada.</p>
 <button id="begin" class="primary">Analizar mi palada</button>
 <button class="quiet" id="byHand">Elegir los momentos a mano</button>
 </div>
 <div id="waiting" hidden><h2>Buscando tu palada…</h2><progress id="bar"></progress><small id="waitText">Preparando el detector. Puede tardar un poco.</small><button id="stop" hidden>Detener</button></div>
 <div id="outcome" hidden>
+<div hidden id="betaInfo" role="status"></div>
 <section id="athleteCard" hidden aria-label="Resumen de la palada">
 <div class="kicker" id="athleteScope"></div>
 <h2>Tu resumen</h2>
@@ -416,10 +436,22 @@ body:not(.simple) #easy{display:none}
 <small id="refMessage" role="status">La comparación es visual. Ambos videos se quedan en tu dispositivo.</small>
 <div id="refReady" hidden>
 <div id="matchTabs"></div>
-<small>Tu palada</small>
+<label><input id="blend" type="checkbox"> Superponer los dos cuadros</label>
+<div id="pairFrames"><small>Tu palada</small>
 <img alt="Momento de tu palada" id="userFrame">
 <small>Referencia</small>
 <video id="refVideo" playsinline preload="auto" muted></video>
+</div>
+<div id="alignTools" hidden>
+<small>Alinea primero la cadera y ajusta el tamaño del tronco. Usa la misma vista y dirección. La superposición es visual y no mide ángulos.</small>
+<label>Visibilidad de la referencia<input id="mix" type="range" min="0" max="100" value="50"></label>
+<details><summary>Alinear la referencia</summary>
+<label>Tamaño<input type="range" id="refScale" min="30" max="300" value="100"></label>
+<label>Horizontal<input type="range" id="refX" min="-100" max="100" value="0"></label>
+<label>Vertical<input type="range" id="refY" min="-100" max="100" value="0"></label>
+<button id="resetAlign">Centrar y restablecer</button></details>
+</div>
+<label for="refSeek">Instante del video de referencia</label>
 <input type="range" aria-label="Buscar el mismo instante en la referencia" min="0" max="1" step="0.001" id="refSeek" value="0">
 <button id="refBack">← Antes</button> <button id="refNext">Después →</button>
 <p id="matchCue"></p>
@@ -688,7 +720,7 @@ if(typeof module!=='undefined')module.exports={shaft}
 
 // direction = 1 si la proa apunta a la izquierda, -1 si apunta a la derecha.
 // Los extremos del barrido son referencias cinemáticas, no contactos con agua.
-function segment(lines,fps,direction=1){
+function segment(lines,fps,direction=1,wide=false){
  const events=[], phases=lines.map(()=>''), window=Math.max(1,Math.round(.11*fps))
  const angle=i=>lines[i]?lines[i].angle*direction:NaN
  let previous=-1
@@ -711,7 +743,7 @@ function segment(lines,fps,direction=1){
    if(angle(i)<(angle(start)||0))start=i
   for(let i=v+1;i<=Math.min(lines.length-1,v+Math.round(period*.39));i++)
    if(angle(i)>(angle(end)||0))end=i
-  if(!(angle(start)<=-15&&angle(end)>=15))continue
+  if(!(angle(start)<=(wide?-10:-15)&&angle(end)>=15))continue
   sweeps.push({start,v,end})
   for(let i=start;i<=end;i++){
    phases[i]=i===v?(lines[v]?'Vertical':'Vertical interpolada'):i<start+(v-start)*.38?'Ataque':i>=v+(end-v)*.76?'Salida':'Tracción'
@@ -727,7 +759,7 @@ if(typeof module!=='undefined') module.exports.segment=segment
 
 // K1 lateral. La última posición del hombro guía una búsqueda breve
 // cuando una mano o el cuerpo quedan ocultos.
-function kayakTracker(fps,dir){
+function kayakTracker(fps,dir,wide=false){
  let anchor=null,age=0
  return function(pixels,w,h,arms){
   const shoulders=arms.map(a=>a[2]).filter(Boolean)
@@ -740,7 +772,7 @@ function kayakTracker(fps,dir){
   let best=null
   for(let angle=-56;angle<=56;angle+=4){
    const rad=angle*Math.PI/180,s=Math.sin(rad),c=Math.cos(rad)
-   for(let offset=16;offset<=100;offset+=2){
+   for(let offset=16;offset<=(wide?230:100);offset+=2){
     const x=cx-dir*offset,y=cy+7
     let score=0,hits=0,top=0
     for(let k=-36;k<=36;k+=2){
@@ -763,8 +795,8 @@ function kayakTracker(fps,dir){
 if(typeof module!=='undefined')Object.assign(module.exports,{kayakTracker})
 
 // Conserva solo barridos con evidencia a ambos lados del cruce.
-function kayakSegment(lines,fps,dir){
- const {sweeps:candidates}=segment(lines,fps,dir)
+function kayakSegment(lines,fps,dir,wide=false){
+ const {sweeps:candidates}=segment(lines,fps,dir,wide)
  const phases=lines.map(()=>''),sweeps=[]
  for(const {v} of candidates){
   const edge=sign=>{
@@ -840,7 +872,7 @@ function bodyAngles(p,dir=1){
 if(typeof module!=='undefined')module.exports={bodyAngles,bodyPoints}
 let previews=[],analysis=null, scanning=false
 function clearPaddle(){
- $('athleteCard').hidden=true;chosenFocus=null
+ $('betaInfo').hidden=true; $('athleteCard').hidden=true;chosenFocus=null
  exits.clear();$('groupReview').hidden=true;$('groupReview').open=false;$('includeGroup').checked=false
  entryMarks.clear();updateLock()
  $('entryReview').hidden=true
@@ -904,7 +936,8 @@ $('scan').onclick=async()=>{
  if(!reference.length&&!active)return
  v.pause()
  const before=v.currentTime,lines=[],poses=[],eyeMarks=[], count=Math.round(v.duration*fps)
- const kayak=val('boat')==='K1',track=kayakTracker(fps,dir)
+ const wide=simple()&&$('wideSearch').checked
+ const kayak=val('boat')==='K1',track=kayakTracker(fps,dir,wide)
  const tmp=document.createElement('canvas'),width=tmp.width=Math.round(c.width*Math.min(1,800/(kayak?Math.max(c.width,c.height):c.width)))
  tmp.height=Math.round(c.height*width/c.width)
  const g=tmp.getContext('2d',{willReadFrequently:true}),gray=new Uint8Array(width*tmp.height)
@@ -924,14 +957,14 @@ $('scan').onclick=async()=>{
    $('waitText').textContent='Revisando el movimiento de la pala. Mantén esta ventana abierta.'
    const pixels=g.getImageData(0,0,width,tmp.height).data
    for(let j=0;j<gray.length;j++)gray[j]=(pixels[4*j]*77+pixels[4*j+1]*150+pixels[4*j+2]*29)>>8
-   if(kayak){
+   if(kayak||wide){
     const scaled=arms.map(arm=>arm.map(p=>p?.map(x=>x*width/c.width)))
     lines.push(track(gray,width,tmp.height,scaled))
    }else lines.push(shaft(gray,width,tmp.height,wrist(0),wrist(1)))
    $('progressP').textContent='Cuadro '+(i+1)+' / '+count
   }
   if(scanning){
-   analysis={lines,poses,eyeMarks,width,fps,dir,...(kayak?kayakSegment:segment)(lines,fps,dir)}
+   analysis={lines,poses,eyeMarks,width,fps,dir,wide,...(kayak?kayakSegment:segment)(lines,fps,dir,wide)}
    summarize()
   }else clearPaddle()
  }catch(e){clearPaddle();$('progressP').textContent='Análisis interrumpido. Comprueba el formato.'}
@@ -1008,7 +1041,7 @@ if(rows.some(r=>r.slice(0,5).join()==row.slice(0,5).join()))return alert('Regist
 rows.push(row);render()}
 $('undo').onclick=()=>{rows.pop();render()}
 $('exportB').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([['tiempo_s,bote,lado,fase,medida,grados,ancho,alto,x1,y1,x2,y2,x3,y3',...rows.map(r=>r.concat(Array(14-r.length).fill('')).join(','))].join('\n')]));a.download='APEX.csv';a.click()}
-$('file').onchange=e=>{let f=e.target.files[0];if(!f||(rows.length||exits.size||entryMarks.size||marks.size||frameNotes.size)&&!confirm('Al cambiar perderás tus marcas y notas. ¿Continuar?'))return;loadTimeline(f);moments=[];previews=[];clearPaddle();resetPins();reference=[];joints=[];last=-1;active=false;rows=[];render();$('demo').innerHTML='';$('nameTag').textContent=f.name;if(url)URL.revokeObjectURL(url);v.src=url=URL.createObjectURL(f);e.target.value='';v.playbackRate=1;$('rate').value='1'}
+$('file').onchange=e=>{let f=e.target.files[0];if(!f||(rows.length||exits.size||entryMarks.size||marks.size||frameNotes.size)&&!confirm('Al cambiar perderás tus marcas y notas. ¿Continuar?'))return;$('wideSearch').checked=false;$('cameraMode').value='side';instructions();loadTimeline(f);moments=[];previews=[];clearPaddle();resetPins();reference=[];joints=[];last=-1;active=false;rows=[];render();$('demo').innerHTML='';$('nameTag').textContent=f.name;if(url)URL.revokeObjectURL(url);v.src=url=URL.createObjectURL(f);e.target.value='';v.playbackRate=1;$('rate').value='1'}
 const cues={"C1": {"Posición base": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=38s\">C1 · 00:38</a> · Comprueba la alineación inicial de rodilla de apoyo, cadera y cabeza. La rodilla apoyada identifica el lado de paleo. Si el casco la tapa, deja la alineación sin evaluar.", "Entrada": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=111s\">C1 · 01:51</a> · Marca el primer contacto. Observa cómo se coordinan el alcance y la flexión de cadera. La fuente cita 40–45° de flexión y 20–30° de rotación. La inclinación del tronco en pantalla es otra variable. La rotación requiere otra vista.", "Inmersión completa": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=145s\">C1 · 02:25</a> · Marca el primer cuadro con toda la hoja sumergida. Compara el tiempo desde el contacto entre paladas. Si hay espuma, anota la incertidumbre.", "Tracción": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=180s\">C1 · 03:00</a> · Sigue la elevación del tronco y el desplazamiento de las caderas respecto a la cubierta. No deduzcas la fuerza ni la aceleración del bote.", "Vertical": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=214s\">C1 · 03:34</a> · Busca la pértiga perpendicular al agua. Comprueba si el brazo inferior sigue extendido cerca del agua y la mano superior queda sobre la cabeza.", "Fin del tirón": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=180s\">C1 · 03:00</a> · Registra el último cuadro antes de la extracción. La transcripción cita 45–50° con la horizontal en 03:00 y 90–100° con el agua en 03:34. Podrían ser instantes o convenciones distintos. No puntuar. Separa la posible corrección en J si es visible.", "Salida": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=294s\">C1 · 04:54</a> · Observa el ascenso de la hoja y la flexión del codo inferior. Una vista frontal ayuda a verificar la salida de canto hacia afuera.", "Hoja fuera": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=332s\">C1 · 05:32</a> · Marca el primer cuadro con la hoja libre. Compara cuánto dura la extracción. Observa cuándo comienza el avance del hombro.", "Recobro": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=368s\">C1 · 06:08</a> · Retorno. Sigue el avance de la mano superior y la extensión del brazo inferior. Si la trayectoria cambia entre ciclos, ensaya un retorno continuo a ritmo cómodo y repite la toma.", "Ataque aéreo": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=5hQOxsjAIDw&amp;t=404s\">C1 · 06:44</a> · Marca el alcance máximo previo al contacto. Distingue el avance de la mano de la flexión del tronco. La fuente agrupa parte de este gesto con el ataque. No estimes el centro de gravedad en centímetros con esta vista."}, "K1": {"Posición base": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=39s\">K1 · 00:39</a> · Observa la postura sentado. Referencias didácticas de la fuente para tronco adelantado 10–15°, piernas 110–120° y pies 60–70° respecto al eje longitudinal. No evalúes segmentos ocultos.", "Entrada": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=78s\">K1 · 01:18</a> · Primer contacto. Comprueba el brazo de tracción extendido y el puño alineado. La fuente cita 30–45° para la pala sin precisar aquí el eje. No compares con la vertical de pantalla.", "Inmersión completa": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=117s\">K1 · 01:57</a> · Marca la inmersión completa. La fuente cita 65–75° al terminar el ataque (01:18), con eje pendiente de verificar. Observa la mano de empuje cerca de la sien y la pierna flexionada del lado de ataque.", "Tracción": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=151s\">K1 · 02:31</a> · Observa si el codo de tracción se flexiona antes de completar la entrada. Si se repite, prueba a acompañar la inmersión con el brazo largo sin bloquearlo. Compara ambos lados a igual cadencia.", "Vertical": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=191s\">K1 · 03:11</a> · Comprueba la aproximación a la perpendicular del agua y la altura de la mano de empuje respecto a los ojos. Observa la extensión de la pierna del lado activo si es visible.", "Fin del tirón": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=224s\">K1 · 03:44</a> · Localiza el comienzo de la extracción respecto a la cadera. Compara los lados con la misma perspectiva. La posición de la hoja no demuestra el fin de la fuerza.", "Salida": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=224s\">K1 · 03:44</a> · Revisa si la hoja se aleja del casco y sale de canto. Usa una vista frontal para el desplazamiento lateral. Las salpicaduras aisladas no demuestran un fallo.", "Hoja fuera": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=262s\">K1 · 04:22</a> · Marca el primer cuadro sin contacto. Mide hasta la entrada de la hoja contraria para el intervalo aéreo entre paladas.", "Recobro": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=296s\">K1 · 04:56</a> · Subida de la hoja. Observa la pértiga cerca de la horizontal y la mano que asciende hacia la sien. Los dos ángulos rectos descritos en 05:31 son referencias visuales dependientes de la perspectiva.", "Ataque aéreo": "<a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/watch?v=-HzAH58AWx4&amp;t=331s\">K1 · 05:31</a> · Desde el alcance máximo hasta el contacto, sigue la extensión del codo y la muñeca alineada. Selecciona el lado de la hoja que va a entrar. La transcripción termina incompleta."}}
 $('phase').replaceChildren(...Object.keys(cues.C1).map(x=>new Option(x,x)))
 $('phase').value='Vertical'
@@ -1040,7 +1073,12 @@ function screen(id){
  $('switchView').disabled=busy;$('tools').inert=busy
  document.querySelectorAll('.choose').forEach(el=>el.disabled=busy)
 }
+$('cameraMode').onchange=instructions
 function instructions(){
+ const front=val('cameraMode')==='front'
+ for(const id of ['orientation','wideLabel','wideHelp','begin','byHand','how'])$(id).hidden=front
+ $('frontHelp').hidden=!front
+ $('frontHelp').textContent=(val('kind')==='C1'?'Sigue la cabeza y la cadera respecto al casco. Observa cómo vuelves al centro.':'Sigue una mano y su codo al subir la pala. Compara la separación entre hoja y casco de un lado y del otro.')+' Usa cámara lenta y los botones de fotograma. Si ves dos deportistas, revisa uno cada vez. El detector automático requiere una toma lateral.'
  $('how').textContent='Buscaremos tres momentos para revisar una palada.'
 }
 function thumbnail(){
@@ -1236,6 +1274,7 @@ function finish(){
  reviewStroke(Math.max(0,index))
 }
 async function start(){
+ if(val('cameraMode')==='front')return
  $('boat').value=val('kind');$('bow').value=val('heading')
  coach()
 
@@ -1887,7 +1926,10 @@ function athleteResult(){
  const rhythm=feedback(boat,sequence,analysis,val('firstSide')).state
  const card=athleteAdvice(boat,rows,counts,rhythm,chosenFocus,topics)
  const link=new DOMParser().parseFromString(cues[boat][card.phase],'text/html').querySelector('a')
- const scope=boat+' · '+rows.length+(rows.length===1?' palada':boat==='K1'?' paladas alternas':' paladas')
+ const coverage=analysis?.wide && analysis.sweeps.length
+  ? ' · Apoyos posibles en el video '+analysis.sweeps.length+' · En la secuencia '+sequence.length
+  : ''
+ const scope=boat+' · '+rows.length+(rows.length===1?' palada':boat==='K1'?' paladas alternas':' paladas')+coverage
  const basis=card.pages?'Suárez Amador, Advances in canoe technique from Sydney to London, '+card.pages+'.':'Técnica básica de paleo en kayak, guía en español. Compara el mismo lado.'
  return {...card,scope,basis,url:link.href,time:link.textContent,coach:val('workOn').trim(),strength:val('strength').trim()}
 }
@@ -1895,6 +1937,8 @@ function displayAthlete(){
  if($('athleteCard').hidden||moments.length!==3)return
  const a=athleteResult()
  const write=(id,s)=>{$(id).textContent=s}
+ $('betaInfo').hidden=!analysis?.wide
+ $('betaInfo').textContent='Prueba ampliada · Verifica cada apoyo en cámara lenta. Si la línea se desvía de la pala, corrige los puntos antes de usar los ángulos.'
  write('athleteScope',a.scope)
  write('keepLabel',a.strength?'Qué mantener · entrenador':a.keep?'Lo que mantienes':'Faltan datos')
  write('keepText',a.strength||a.keep||'Aún no hay suficientes datos para destacar algo que se repita.')
@@ -2240,7 +2284,23 @@ $('exerciseTopic').onchange=showExercise
 libraryFor('C1')
 const rv=$('refVideo')
 let refUrl=null,anchors=[],matchIndex=0
+function alignReference(){
+ const box=$('pairFrames')
+ box.classList.toggle('blended',$('blend').checked)
+ $('alignTools').hidden=!$('blend').checked
+ box.style.setProperty('--zoom',val('refScale')/100)
+ box.style.setProperty('--mix',val('mix')/100)
+ box.style.setProperty('--dx',val('refX')+'%')
+ box.style.setProperty('--dy',val('refY')+'%')
+}
+for(const id of ['blend','refScale','mix','refX','refY'])$(id).oninput=alignReference
+$('resetAlign').onclick=()=>{
+ for(const id of ['refScale','mix','refX','refY'])$(id).value=$(id).defaultValue
+ alignReference()
+}
 function removeReference(){
+ $('blend').checked=false;$('resetAlign').onclick()
+
  if(refUrl){rv.removeAttribute('src');rv.load();URL.revokeObjectURL(refUrl)}
  refUrl=null;anchors=[];$('referenceFile').value=''
  $('refReady').hidden=true;$('refMessage').textContent='La comparación es visual. Ambos videos se quedan en tu dispositivo.'
@@ -2714,7 +2774,7 @@ function storySnapshot(){
   return {t,p,axis,metrics,origin,note:frameNotes.get(timeKey(t))||'',hint:hints[boat][i]}
  })
  const trail=[...marks].filter(([k,obj])=>obj.tip&&k>=timeKey(frames[0].t)&&k<=timeKey(frames[2].t)).sort(([a],[b])=>a-b)
- return {boat,topic,info,frames,trail,athlete:athleteResult(),group:$('includeGroup').checked?collectSeries():null,entry:entryMessage(),hand:wristPath(frames[1].t),plan:currentPlan(val('focusChoice')),width:c.width,height:c.height}
+ return {boat,topic,info,frames,trail,wide:!!analysis?.wide,athlete:athleteResult(),group:$('includeGroup').checked?collectSeries():null,entry:entryMessage(),hand:wristPath(frames[1].t),plan:currentPlan(val('focusChoice')),width:c.width,height:c.height}
 }
 function storyPhoto(movie,data,f,annotate){
  const pic=document.createElement('canvas'),g=pic.getContext('2d')
@@ -2795,7 +2855,7 @@ function printStory(data){
  add('h2',goal?'Tu objetivo · entrenador':'Para tu próxima serie')
  add('p',goal||a.goal);if(a.check)add('p',a.check)
  add('a','Ver el gesto en YouTube · '+a.time).href=a.url
- const foot=add('footer',a.scope+' · '+a.basis+' Las fases pueden ser aproximadas. Comprueba el contacto con el agua y compara varias paladas al mismo ritmo. La propuesta de práctica es orientativa. Los estudios no fijan un ángulo ideal para ti. ')
+ const foot=add('footer',(data.wide?'Detección ampliada experimental. ':'')+a.scope+' · '+a.basis+' Las fases pueden ser aproximadas. Comprueba el contacto con el agua y compara varias paladas al mismo ritmo. La propuesta de práctica es orientativa. Los estudios no fijan un ángulo ideal para ti. ')
  add('a','Ritmo y técnica · Alacid',foot).href='https://doi.org/10.47197/retos.v0i15.35001'
  foot.append('   /   ')
  add('a',boat==='C1'?'Canoa y cadencia · caso':'Kayak · análisis 3D',foot).href=boat==='C1'?'https://doi.org/10.2478/v10078-011-0036-7':'https://eurjhm.com/index.php/eurjhm/article/download/258/475'
@@ -2892,7 +2952,7 @@ function paintStory(data,pic,index,moving,finish){
   if(active){g.strokeStyle=lime;g.lineWidth=3;g.strokeRect(x,772,158,100)}
   text('0'+(i+1)+'  '+steps[i],x,905,19,active?lime:'white')
  })
- text('Revisión visual   ·   Confirma las fases en el agua',23,942,17,'#a6bece')
+ text(data.wide?'Prueba ampliada · Verifica las fases':'Revisión visual   ·   Confirma las fases en el agua',23,942,17,'#a6bece')
 }
 async function exportStory(clip){
  if(exporting||manual||moments.length!==3)return

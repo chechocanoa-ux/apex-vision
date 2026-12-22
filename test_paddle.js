@@ -36,3 +36,17 @@ for(const dir of [1,-1]){
 const series=[0,16,36,52,72,108,124].map(v=>({v}))
 assert.deepEqual(kayakRun(series,30),series.slice(0,5))
 assert.deepEqual(kayakRun([],30),[])
+
+// La opción ampliada se activa de forma explícita y respeta el sentido de avance.
+for(const dir of [-1,1]){
+ const f=new Uint8Array(480*120).fill(180)
+ for(let y=0;y<120;y++)f.fill(12,y*480+238,y*480+243)
+ const arms=[[null,null,[240+dir*165,53]]]
+ assert.equal(kayakTracker(30,dir)(f,480,120,arms),null)
+ assert.equal(kayakTracker(30,dir,true)(f,480,120,arms).angle,0)
+ assert.equal(kayakTracker(30,dir,true)(f,480,120,[]),null)
+ const brief=[-11,-3,2,10,21,29].map(a=>({angle:a*dir}))
+ assert.equal(segment(brief,30,dir).sweeps.length,0)
+ assert.equal(segment(brief,30,dir,true).sweeps[0].v,2)
+ assert.equal(segment(brief.reverse(),30,dir,true).sweeps.length,0)
+}

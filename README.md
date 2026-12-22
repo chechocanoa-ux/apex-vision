@@ -1,4 +1,10 @@
-# APEX Vision 1.6
+# APEX Vision 1.7 · Beta pública
+
+Puedes usar la versión publicada en GitHub Pages o abrir index.html en un navegador actualizado.
+
+En una toma lateral, activa **Buscar la pala en una zona más amplia** si faltan apoyos. Es experimental. Revisa el instante en que la pala pasa por la vertical. En K1 se elige una secuencia regular y luego se comparan paladas alternas del mismo lado. Una toma frontal sirve para revisión visual.
+
+En **Comparar con otro video**, elige la misma fase, lado y perspectiva. Activa **Superponer los dos cuadros** y ajusta posición, tamaño y transparencia. La alineación es visual. Evita deducir fuerzas o rotaciones en 3D. En la herramienta de consola se activa la búsqueda ampliada agregando --wide al final de la orden.
 
 [**Abrir la aplicación en GitHub Pages**](https://chechocanoa-ux.github.io/apex-vision/)
 

@@ -38,7 +38,7 @@ if(typeof module!=='undefined')module.exports={shaft}
 
 // direction = 1 si la proa apunta a la izquierda, -1 si apunta a la derecha.
 // Los extremos del barrido son referencias cinemáticas, no contactos con agua.
-function segment(lines,fps,direction=1){
+function segment(lines,fps,direction=1,wide=false){
  const events=[], phases=lines.map(()=>''), window=Math.max(1,Math.round(.11*fps))
  const angle=i=>lines[i]?lines[i].angle*direction:NaN
  let previous=-1
@@ -61,7 +61,7 @@ function segment(lines,fps,direction=1){
    if(angle(i)<(angle(start)||0))start=i
   for(let i=v+1;i<=Math.min(lines.length-1,v+Math.round(period*.39));i++)
    if(angle(i)>(angle(end)||0))end=i
-  if(!(angle(start)<=-15&&angle(end)>=15))continue
+  if(!(angle(start)<=(wide?-10:-15)&&angle(end)>=15))continue
   sweeps.push({start,v,end})
   for(let i=start;i<=end;i++){
    phases[i]=i===v?(lines[v]?'Vertical':'Vertical interpolada'):i<start+(v-start)*.38?'Ataque':i>=v+(end-v)*.76?'Salida':'Tracción'
@@ -77,7 +77,7 @@ if(typeof module!=='undefined') module.exports.segment=segment
 
 // K1 lateral. La última posición del hombro guía una búsqueda breve
 // cuando una mano o el cuerpo quedan ocultos.
-function kayakTracker(fps,dir){
+function kayakTracker(fps,dir,wide=false){
  let anchor=null,age=0
  return function(pixels,w,h,arms){
   const shoulders=arms.map(a=>a[2]).filter(Boolean)
@@ -90,7 +90,7 @@ function kayakTracker(fps,dir){
   let best=null
   for(let angle=-56;angle<=56;angle+=4){
    const rad=angle*Math.PI/180,s=Math.sin(rad),c=Math.cos(rad)
-   for(let offset=16;offset<=100;offset+=2){
+   for(let offset=16;offset<=(wide?230:100);offset+=2){
     const x=cx-dir*offset,y=cy+7
     let score=0,hits=0,top=0
     for(let k=-36;k<=36;k+=2){
@@ -113,8 +113,8 @@ function kayakTracker(fps,dir){
 if(typeof module!=='undefined')Object.assign(module.exports,{kayakTracker})
 
 // Conserva solo barridos con evidencia a ambos lados del cruce.
-function kayakSegment(lines,fps,dir){
- const {sweeps:candidates}=segment(lines,fps,dir)
+function kayakSegment(lines,fps,dir,wide=false){
+ const {sweeps:candidates}=segment(lines,fps,dir,wide)
  const phases=lines.map(()=>''),sweeps=[]
  for(const {v} of candidates){
   const edge=sign=>{
